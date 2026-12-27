@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "./db.server.ts";
 import { asDate, type EventType, type parseEvent } from "./event.ts";
+import { photosByEvent, setEventPhotos } from "./photos.server.ts";
 import { event } from "./schema.server.ts";
 import { getTree } from "./trees.server.ts";
 
@@ -23,7 +24,12 @@ export function listEvents(
     .orderBy(desc(event.occurredAt), desc(event.createdAt))
     .limit(limit + 1)
     .all();
-  return { events: rows.slice(0, limit).map(toView), hasMore: rows.length > limit };
+  const photos = photosByEvent(db, treeId);
+  const events = rows.slice(0, limit).map((row) => ({
+    ...toView(row),
+    photoIds: (photos.get(row.id) ?? []).map((photo) => photo.id),
+  }));
+  return { events, hasMore: rows.length > limit };
 }
 
 const dateFormat = new Intl.DateTimeFormat("fr", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
@@ -32,7 +38,7 @@ function toView({ id, type, customType, description, objective, occurredAt }: ty
   return { id, type, customType, description, objective, occurredAt, date: dateFormat.format(asDate(occurredAt)) };
 }
 
-export type EventView = ReturnType<typeof toView>;
+export type EventView = ReturnType<typeof listEvents>["events"][number];
 
 export function getEvent(db: Db, { userId, treeId }: Key, eventId: string) {
   getTree(db, userId, treeId);
@@ -42,27 +48,39 @@ export function getEvent(db: Db, { userId, treeId }: Key, eventId: string) {
 }
 
 /** Saving the same identifier again replaces the first attempt: see draft.server.ts. */
-export function createEvent(db: Db, { userId, treeId }: Key, id: string, input: EventInput) {
+export function createEvent(
+  db: Db,
+  { userId, treeId }: Key,
+  id: string,
+  input: EventInput,
+  photoIds?: string[],
+) {
   getTree(db, userId, treeId);
   const now = new Date();
-  const { changes } = db
-    .insert(event)
-    .values({ ...input, id, treeId, createdAt: now, updatedAt: now })
-    .onConflictDoUpdate({
-      target: event.id,
-      set: { ...input, updatedAt: now },
-      setWhere: eq(event.treeId, treeId),
-    })
-    .run();
-  if (changes === 0) throw new Response(null, { status: 404 });
+  db.transaction((tx) => {
+    const { changes } = tx
+      .insert(event)
+      .values({ ...input, id, treeId, createdAt: now, updatedAt: now })
+      .onConflictDoUpdate({
+        target: event.id,
+        set: { ...input, updatedAt: now },
+        setWhere: eq(event.treeId, treeId),
+      })
+      .run();
+    if (changes === 0) throw new Response(null, { status: 404 });
+    if (photoIds) setEventPhotos(tx, treeId, id, photoIds);
+  });
 }
 
-export function updateEvent(db: Db, key: Key, eventId: string, input: EventInput) {
+export function updateEvent(db: Db, key: Key, eventId: string, input: EventInput, photoIds?: string[]) {
   getEvent(db, key, eventId);
-  db.update(event)
-    .set({ ...input, updatedAt: new Date() })
-    .where(ofTree(key.treeId, eventId))
-    .run();
+  db.transaction((tx) => {
+    tx.update(event)
+      .set({ ...input, updatedAt: new Date() })
+      .where(ofTree(key.treeId, eventId))
+      .run();
+    if (photoIds) setEventPhotos(tx, key.treeId, eventId, photoIds);
+  });
 }
 
 export function deleteEvent(db: Db, key: Key, eventId: string) {

@@ -3,9 +3,10 @@ import { useTranslation } from "react-i18next";
 import { data, Form, redirect, useNavigation } from "react-router";
 import { EventForm } from "~/components/event-form";
 import { dangerLink, textLink } from "~/components/ui";
-import { type EventFormValues, parseEvent, readEventForm } from "~/lib/event";
+import { type EventFormValues, parseEvent, readEventForm, readPhotoIds } from "~/lib/event";
 import { deleteEvent, getEvent, updateEvent } from "~/lib/events.server";
 import { keepFormOnFailure } from "~/lib/keep-form";
+import { photosByEvent } from "~/lib/photos.server";
 import { db } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
 import type { Route } from "./+types/event-edit";
@@ -19,7 +20,8 @@ export function loader({ params, context }: Route.LoaderArgs) {
     description: event.description ?? "",
     objective: event.objective ?? "",
   };
-  return { values };
+  const photos = photosByEvent(db, params.treeId).get(params.eventId) ?? [];
+  return { values, photoIds: photos.map((photo) => photo.id) };
 }
 
 export async function action({ request, params, context }: Route.ActionArgs) {
@@ -32,7 +34,7 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const values = readEventForm(form);
   const { event, errors } = parseEvent(values, new Date());
   if (!event) return data({ values, errors }, { status: 422 });
-  updateEvent(db, key, params.eventId, event);
+  updateEvent(db, key, params.eventId, event, readPhotoIds(form));
   return redirect(`/arbres/${params.treeId}/journal`);
 }
 
@@ -48,6 +50,8 @@ export default function EditEvent({ loaderData, actionData, params }: Route.Comp
     <>
       <EventForm
         title={t("event.edit")}
+        treeId={params.treeId}
+        photoIds={loaderData.photoIds}
         cancelTo={`/arbres/${params.treeId}/journal`}
         values={loaderData.values}
         {...actionData}

@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Form, Link, useNavigation, useNavigationType, useSubmit } from "react-router";
 import { field, primaryButton, textLink } from "~/components/ui";
+import { photoUrl } from "~/lib/photo";
+import { listCovers } from "~/lib/photos.server";
 import { db } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
 import { listTrees } from "~/lib/trees.server";
@@ -11,7 +13,9 @@ export function loader({ request, context }: Route.LoaderArgs) {
   const params = new URL(request.url).searchParams;
   const past = params.get("liste") === "sortis";
   const query = (params.get("q") ?? "").slice(0, 100);
-  const trees = listTrees(db, context.get(userContext).id, { past, query });
+  const userId = context.get(userContext).id;
+  const covers = listCovers(db, userId);
+  const trees = listTrees(db, userId, { past, query });
   return {
     past,
     query,
@@ -19,6 +23,7 @@ export function loader({ request, context }: Route.LoaderArgs) {
       id,
       name,
       status,
+      coverId: covers.get(id),
       detail: [species ?? scientificName, cultivar].filter(Boolean).join(" · "),
     })),
   };
@@ -85,8 +90,12 @@ export default function Home({ loaderData: { past, query, trees } }: Route.Compo
           {trees.map((tree) => (
             <li key={tree.id} className="border-b border-line/40">
               <Link to={`/arbres/${tree.id}`} className="flex min-h-20 items-center gap-4 py-3">
-                {/* Replaced by the photo of the tree in step 4. */}
-                <img src="/icon.svg" alt="" className="size-14 shrink-0 rounded-lg opacity-60" />
+                <img
+                  src={tree.coverId ? photoUrl(tree.id, tree.coverId, "miniature") : "/icon.svg"}
+                  alt=""
+                  loading="lazy"
+                  className={`size-14 shrink-0 rounded-lg object-cover ${tree.coverId ? "" : "opacity-60"}`}
+                />
                 <span className="min-w-0">
                   <span className="block text-lg wrap-anywhere">{tree.name}</span>
                   <span className="block text-muted wrap-anywhere">

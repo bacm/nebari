@@ -1,5 +1,6 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { EVENT_TYPES } from "./event.ts";
+import { FORMATS, type Format, VIEWS } from "./photo.ts";
 import { AGE_KINDS, EXPOSURES, STATUSES, type Stage } from "./tree.ts";
 
 // Tables required by Better Auth. Property names must match its field names.
@@ -114,4 +115,29 @@ export const event = sqliteTable(
     ...timestamps,
   },
   (table) => [index("event_tree_id_occurred_at_idx").on(table.treeId, table.occurredAt)],
+);
+
+export const photo = sqliteTable(
+  "photo",
+  {
+    id: text("id").primaryKey(),
+    treeId: text("tree_id")
+      .notNull()
+      .references(() => tree.id, { onDelete: "restrict" }),
+    /** A photo outlives the event it illustrates. */
+    eventId: text("event_id").references(() => event.id, { onDelete: "set null" }),
+    /** YYYY-MM-DD */
+    takenOn: text("taken_on").notNull(),
+    /** The file did not hold its date: the day it was sent was used instead. */
+    dateAssumed: integer("date_assumed", { mode: "boolean" }).notNull(),
+    view: text("view", { enum: VIEWS }),
+    /** Format and size of the original, kept in the data folder: see photos.server.ts. */
+    format: text("format", { enum: Object.keys(FORMATS) as [Format] }).notNull(),
+    bytes: integer("bytes").notNull(),
+    ...timestamps,
+  },
+  (table) => [
+    index("photo_tree_id_taken_on_idx").on(table.treeId, table.takenOn),
+    index("photo_event_id_idx").on(table.eventId),
+  ],
 );

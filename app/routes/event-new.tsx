@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { data, redirect } from "react-router";
 import { EventForm } from "~/components/event-form";
 import { newDraftId, readDraftId } from "~/lib/draft.server";
-import { parseEvent, readEventForm } from "~/lib/event";
+import { parseEvent, readEventForm, readPhotoIds } from "~/lib/event";
 import { createEvent } from "~/lib/events.server";
 import { keepFormOnFailure } from "~/lib/keep-form";
 import { db } from "~/lib/services.server";
@@ -19,7 +19,8 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const values = readEventForm(form);
   const { event, errors } = parseEvent(values, new Date());
   if (!event) return data({ values, errors }, { status: 422 });
-  createEvent(db, { userId: context.get(userContext).id, treeId: params.treeId }, readDraftId(form), event);
+  const key = { userId: context.get(userContext).id, treeId: params.treeId };
+  createEvent(db, key, readDraftId(form), event, readPhotoIds(form));
   return redirect(`/arbres/${params.treeId}`);
 }
 
@@ -32,6 +33,7 @@ export default function NewEvent({ loaderData, actionData, params }: Route.Compo
   return (
     <EventForm
       title={t("event.new", { name: loaderData.name })}
+      treeId={params.treeId}
       cancelTo={`/arbres/${params.treeId}`}
       draftId={loaderData.draftId}
       {...actionData}

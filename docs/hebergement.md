@@ -177,6 +177,7 @@ Passe sur l'utilisateur avec `sudo -iu nebari`, puis `cd nebari` :
 ## Bon à savoir
 
 - **Sauvegardes :** les copies faites avant chaque mise à jour restent sur le même serveur. Elles protègent d'une mise à jour ratée, pas d'une panne. L'export et la restauration arrivent à l'étape 5 de la v0.1. D'ici là, active la sauvegarde de l'hébergeur et ne garde pas dans Nebari la seule copie d'une photo.
+- **Mémoire :** prévois 1 Go libre. Une photo d'iPhone de 48 mégapixels peut en demander autant pendant quelques secondes.
 - **Données :** elles sont dans le volume Docker `nebari_nebari-data`. Ne lance jamais `docker compose down -v`, qui les effacerait.
 - **Mot de passe oublié :** relance la commande de création du compte avec la même adresse.
 - **Droits :** l'utilisateur `nebari` peut piloter Docker, ce qui équivaut à administrer le serveur. C'est pour cela que la clé de GitHub est limitée à un seul script. Ce script vient de `main` : ne fusionne que ce que tu acceptes de voir tourner sur ton serveur.

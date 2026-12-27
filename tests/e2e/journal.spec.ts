@@ -52,7 +52,7 @@ test("AC-09: one tap on the sheet records a watering, at the time of the phone",
 
   await water(page).click();
 
-  await expect(page.getByRole("status")).toHaveText(fr.journal.watered);
+  await expect(page.getByRole("status").filter({ hasText: fr.journal.watered })).toBeVisible();
   await expect(entries(page)).toHaveCount(1);
   await expect(entries(page)).toContainText(type.watering);
   await expect(entries(page)).toContainText("16 janvier 2025");
@@ -61,7 +61,7 @@ test("AC-09: one tap on the sheet records a watering, at the time of the phone",
 
 test("AC-09: a double tap records a single watering", async ({ page }) => {
   await water(page).dblclick();
-  await expect(page.getByRole("status")).toHaveText(fr.journal.watered);
+  await expect(page.getByRole("status").filter({ hasText: fr.journal.watered })).toBeVisible();
   await page.reload();
   await expect(entries(page)).toHaveCount(1);
 });
@@ -207,7 +207,7 @@ test("AC-09: watering without a network says so, and trying again records it onc
 
   await context.setOffline(false);
   await water(page).click();
-  await expect(page.getByRole("status")).toHaveText(fr.journal.watered);
+  await expect(page.getByRole("status").filter({ hasText: fr.journal.watered })).toBeVisible();
   await expect(entries(page)).toHaveCount(1);
 });
 
@@ -241,7 +241,7 @@ test("AC-09: a watering whose answer was lost is not recorded twice when I try a
   await expect(page.getByRole("alert")).toHaveText(fr.tree.actionFailed);
 
   await water(page).click();
-  await expect(page.getByRole("status")).toHaveText(fr.journal.watered);
+  await expect(page.getByRole("status").filter({ hasText: fr.journal.watered })).toBeVisible();
   await expect(entries(page)).toHaveCount(1);
 });
 

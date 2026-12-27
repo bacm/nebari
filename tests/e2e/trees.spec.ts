@@ -123,7 +123,7 @@ test("AC-07: the list is filtered by name or species while typing", async ({ pag
   await createTree(page, second);
   await page.goto("/");
 
-  // The photo of AC-07 comes with step 4: until then, each tree has an icon.
+  // An icon stands for a tree without photos.
   await expect(treeLink(page, first).locator("img")).toBeVisible();
   await expect(treeLink(page, second)).toBeVisible();
 

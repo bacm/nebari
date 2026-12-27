@@ -6,7 +6,7 @@ const schema = z.object({
   NEBARI_URL: z.url({ protocol: /^https?$/ }),
   /** Signs the session cookies. */
   NEBARI_SECRET: z.string().min(32),
-  /** Holds everything worth backing up: the database and, later, the photos. */
+  /** Holds everything worth backing up: the database and the photos. */
   NEBARI_DATA_DIR: z.string().min(1).default("./data"),
 });
 

@@ -31,7 +31,7 @@ export const EVENT_TYPES = [
 
 export type EventType = (typeof EVENT_TYPES)[number];
 
-const DAY = 24 * 60 * 60 * 1000;
+export const DAY = 24 * 60 * 60 * 1000;
 
 const optionalText = z
   .string()
@@ -63,6 +63,12 @@ export function readEventForm(form: FormData) {
   return Object.fromEntries(
     Object.keys(eventForm.shape).map((field) => [field, String(form.get(field) ?? "")]),
   ) as EventFormValues;
+}
+
+export function readPhotoIds(form: FormData) {
+  const ids = z.array(z.uuid()).max(1000).safeParse(form.getAll("photoIds"));
+  if (!ids.success) throw new Response(null, { status: 400 });
+  return ids.data;
 }
 
 export function parseEvent(values: EventFormValues, now: Date) {

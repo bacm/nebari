@@ -16,6 +16,6 @@ export const requireUser: MiddlewareFunction<Response> = async ({ request, conte
   const response = await next();
   // Extends the cookie when the session is renewed.
   for (const cookie of headers.getSetCookie()) response.headers.append("set-cookie", cookie);
-  response.headers.set("cache-control", "private, no-store");
+  if (!response.headers.has("cache-control")) response.headers.set("cache-control", "private, no-store");
   return response;
 };
