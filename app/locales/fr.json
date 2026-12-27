@@ -35,12 +35,6 @@
     "new": "Nouvel arbre",
     "edit": "Modifier",
     "editTitle": "Modifier {{name}}",
-    "sections": {
-      "identity": "Identité",
-      "origin": "Origine",
-      "care": "Situation",
-      "training": "Formation"
-    },
     "fields": {
       "name": "Nom",
       "species": "Espèce",
@@ -112,12 +106,27 @@
       "invalidPrice": "Indiquez un montant, par exemple 45 ou 45,50.",
       "invalidAge": "Indiquez un nombre d’années, ou choisissez « Inconnu »."
     },
-    "actionFailed": "Pas enregistré : le serveur ne répond pas. Réessayez."
+    "actionFailed": "Pas enregistré : le serveur ne répond pas. Réessayez.",
+    "parts": {
+      "species": "Espèce et cultivar",
+      "origin": "Acquisition",
+      "age": "Âge",
+      "place": "Emplacement",
+      "training": "Style et stade",
+      "notes": "Notes"
+    },
+    "sheet": {
+      "title": "Sa fiche",
+      "hint": "À compléter quand vous voulez.",
+      "toward": "Vers {{style}}",
+      "close": "Fermer"
+    }
   },
   "form": {
     "save": "Enregistrer",
     "saving": "Enregistrement…",
     "cancel": "Annuler",
+    "leave": "Votre saisie n’est pas enregistrée. Fermer quand même ?",
     "notSaved": "Pas enregistré : le serveur ne répond pas. Votre saisie est toujours là, réessayez.",
     "fixErrors": "Certains champs sont à corriger."
   },
@@ -252,5 +261,41 @@
     "exportHint": "Vous recevez une archive ZIP avec toutes les fiches, le journal et les photos originales. Gardez-la ailleurs que sur le serveur : elle suffit pour tout restaurer.",
     "gps": "Les photos originales peuvent contenir la position GPS de la prise de vue. Ne partagez cette archive qu’avec des personnes de confiance.",
     "download": "Télécharger l’archive"
+  },
+  "newTree": {
+    "choosePhoto": "Prendre ou choisir une photo",
+    "proposes": "Nebari propose l’espèce, vous confirmez. Le nom ou une copie réduite de la photo, sans position GPS, est envoyé à OpenAI.",
+    "or": "ou",
+    "name": "Son nom",
+    "example": "Érable du balcon",
+    "continue": "Continuer",
+    "add": "Ajouter l’arbre",
+    "adding": "Ajout…",
+    "restart": "Revenir au départ",
+    "photo": "Photo choisie",
+    "sending": "Envoi de la photo…",
+    "withoutPhoto": "Continuer sans la photo",
+    "readingPhoto": "Je regarde la photo…",
+    "readingName": "Je cherche l’espèce…",
+    "wait": "Quelques secondes.",
+    "skip": "Continuer sans attendre",
+    "confirm": "Est-ce le bon arbre ?",
+    "from": {
+      "photo": "Proposé par OpenAI d’après la photo. Il peut se tromper.",
+      "name": "Proposé par OpenAI d’après le nom. Il peut se tromper.",
+      "both": "Proposé par OpenAI d’après la photo et le nom. Il peut se tromper."
+    },
+    "leave": "Cet arbre n’est pas encore ajouté et sa photo sera perdue. Continuer quand même ?",
+    "species": "Espèce proposée",
+    "certainty": {
+      "likely": "Probable",
+      "possible": "Possible"
+    },
+    "unknown": "Je ne sais pas",
+    "later": "À compléter plus tard",
+    "nothing": "Pas d’espèce proposée",
+    "failed": "OpenAI n’a pas répondu",
+    "nameIt": "Donnez-lui un nom",
+    "speciesLater": "L’espèce se complète plus tard, sur sa fiche."
   }
 }

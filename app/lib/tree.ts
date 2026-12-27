@@ -78,6 +78,41 @@ export function readTreeForm(form: FormData) {
   return values as TreeFormValues;
 }
 
+/** The sheet is completed one part at a time, whenever the owner wants. */
+export const PARTS = {
+  species: ["species", "scientificName", "cultivar"],
+  origin: ["acquiredOn", "origin", "price"],
+  age: ["ageKind", "age"],
+  place: ["location", "exposure"],
+  training: ["currentStyle", "targetStyle", "stages"],
+  notes: ["notes"],
+} as const satisfies Record<string, TreeField[]>;
+export type Part = keyof typeof PARTS;
+export const PART_NAMES = Object.keys(PARTS) as [Part, ...Part[]];
+
+/** A tree as its form shows it, so that a part can be changed without touching the others. */
+export function treeValues(tree: ParsedTree, currentYear: number): TreeFormValues {
+  return {
+    name: tree.name,
+    species: tree.species ?? "",
+    scientificName: tree.scientificName ?? "",
+    cultivar: tree.cultivar ?? "",
+    acquiredOn: tree.acquiredOn ?? "",
+    origin: tree.origin ?? "",
+    price: tree.priceCents === null ? "" : (tree.priceCents / 100).toFixed(2).replace(".", ","),
+    location: tree.location ?? "",
+    exposure: tree.exposure ?? "",
+    ageKind: tree.ageKind,
+    age: tree.birthYear === null ? "" : String(currentYear - tree.birthYear),
+    currentStyle: tree.currentStyle ?? "",
+    targetStyle: tree.targetStyle ?? "",
+    stages: tree.stages,
+    notes: tree.notes ?? "",
+  };
+}
+
+type ParsedTree = NonNullable<ReturnType<typeof parseTree>["tree"]>;
+
 export function parseTree(values: TreeFormValues, currentYear: number) {
   const result = treeForm.safeParse(values);
   if (!result.success) {

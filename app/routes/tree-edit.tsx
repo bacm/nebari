@@ -4,30 +4,13 @@ import { TreeForm } from "~/components/tree-form";
 import { keepFormOnFailure } from "~/lib/keep-form";
 import { db } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
-import { parseTree, readTreeForm, type TreeFormValues } from "~/lib/tree";
+import { parseTree, readTreeForm, treeValues } from "~/lib/tree";
 import { getTree, updateTree } from "~/lib/trees.server";
 import type { Route } from "./+types/tree-edit";
 
 export function loader({ params, context }: Route.LoaderArgs) {
   const tree = getTree(db, context.get(userContext).id, params.treeId);
-  const values: TreeFormValues = {
-    name: tree.name,
-    species: tree.species ?? "",
-    scientificName: tree.scientificName ?? "",
-    cultivar: tree.cultivar ?? "",
-    acquiredOn: tree.acquiredOn ?? "",
-    origin: tree.origin ?? "",
-    price: tree.priceCents === null ? "" : (tree.priceCents / 100).toFixed(2).replace(".", ","),
-    location: tree.location ?? "",
-    exposure: tree.exposure ?? "",
-    ageKind: tree.ageKind,
-    age: tree.birthYear === null ? "" : String(new Date().getFullYear() - tree.birthYear),
-    currentStyle: tree.currentStyle ?? "",
-    targetStyle: tree.targetStyle ?? "",
-    stages: tree.stages,
-    notes: tree.notes ?? "",
-  };
-  return { name: tree.name, values };
+  return { name: tree.name, values: treeValues(tree, new Date().getFullYear()) };
 }
 
 export async function action({ request, params, context }: Route.ActionArgs) {

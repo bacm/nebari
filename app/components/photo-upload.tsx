@@ -7,25 +7,30 @@ import type { PhotoView } from "~/lib/photos.server";
 import { Icon } from "./icon";
 import { iconButton, secondaryButton, textLink } from "./ui";
 
-type Problem = "failed" | "stopped" | "signedOut" | "tooLarge" | "unsupported";
+export type Problem = "failed" | "stopped" | "signedOut" | "tooLarge" | "unsupported";
 type Upload = { id: string; file: File; problem?: Problem };
 
 /** Sends one photo. Its identifier is chosen here, so that trying again never adds it twice. */
-async function send(treeId: string, { id, file }: Upload, signal: AbortSignal): Promise<PhotoView | Problem> {
+const send = (treeId: string, { id, file }: Upload, signal: AbortSignal) =>
+  sendFile<PhotoView>(`/arbres/${treeId}/photos/${id}/envoi?jour=${clockTime().slice(0, 10)}`, file, signal);
+
+/** The answer of the server, or what went wrong. */
+export async function sendFile<Answer extends object>(
+  url: string,
+  file: File,
+  signal: AbortSignal,
+): Promise<Answer | Problem> {
   if (file.size > MAX_PHOTO_BYTES) return "tooLarge";
   try {
-    const response = await fetch(
-      `/arbres/${treeId}/photos/${id}/envoi?jour=${clockTime().slice(0, 10)}`,
-      {
-        method: "POST",
-        body: file,
-        redirect: "manual",
-        headers: { "content-type": "application/octet-stream" },
-        signal,
-      },
-    );
+    const response = await fetch(url, {
+      method: "POST",
+      body: file,
+      redirect: "manual",
+      headers: { "content-type": "application/octet-stream" },
+      signal,
+    });
     const { ok, status, type } = response;
-    if (ok) return (await response.json()) as PhotoView;
+    if (ok) return (await response.json()) as Answer;
     if (type === "opaqueredirect") return "signedOut";
     if (status === 413) return "tooLarge";
     if (status === 415) return "unsupported";
@@ -67,14 +72,7 @@ export function usePhotoUpload(treeId: string, onSent: (photo: PhotoView) => voi
   // A photo just taken from the page may exist nowhere else.
   const sending = progress.total > 0;
   const unsent = sending || problems.some(canRetry);
-  const mayLeave = () => !unsent || window.confirm(t("photo.leave"));
-  useBlocker(({ currentLocation, nextLocation }) => currentLocation.pathname !== nextLocation.pathname && !mayLeave());
-  useEffect(() => {
-    if (!unsent) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [unsent]);
+  const mayLeave = useLeaveWarning(unsent, t("photo.leave"));
 
   return {
     ...progress,
@@ -93,7 +91,7 @@ export function usePhotoUpload(treeId: string, onSent: (photo: PhotoView) => voi
   };
 }
 
-const canRetry = ({ problem }: Upload) => problem !== "tooLarge" && problem !== "unsupported";
+export const canRetry = ({ problem }: { problem?: Problem }) => problem !== "tooLarge" && problem !== "unsupported";
 
 /** The photos of a page, with the ones sent since it was loaded. */
 export function useGallery(treeId: string, loaded: PhotoView[]) {
@@ -102,6 +100,19 @@ export function useGallery(treeId: string, loaded: PhotoView[]) {
   const added = sent.filter(({ id }) => loaded.every((photo) => photo.id !== id));
   const photos = [...added, ...loaded].sort((a, b) => b.takenOn.localeCompare(a.takenOn));
   return { upload, photos };
+}
+
+/** Asks before leaving the page while something would be lost. Returns the same question, for other ways out. */
+export function useLeaveWarning(active: boolean, question: string) {
+  const mayLeave = () => !active || window.confirm(question);
+  useBlocker(({ currentLocation, nextLocation }) => currentLocation.pathname !== nextLocation.pathname && !mayLeave());
+  useEffect(() => {
+    if (!active) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [active]);
+  return mayLeave;
 }
 
 type UploadState = ReturnType<typeof usePhotoUpload>;

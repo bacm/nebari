@@ -10,6 +10,7 @@ services:
     environment:
       NEBARI_URL: ${NEBARI_URL:?Indiquez NEBARI_URL dans .env}
       NEBARI_SECRET: ${NEBARI_SECRET:?Indiquez NEBARI_SECRET dans .env}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     ports:
       # Reachable from this machine only
       - "127.0.0.1:${NEBARI_PORT:-3000}:3000"
