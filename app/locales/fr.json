@@ -238,5 +238,18 @@
       "future": "Cette date est dans le futur.",
       "invalidView": "Choisissez une vue de la liste."
     }
+  },
+  "data": {
+    "title": "Mes données",
+    "trees_one": "{{count}} arbre",
+    "trees_other": "{{count}} arbres",
+    "events_one": "{{count}} événement",
+    "events_other": "{{count}} événements",
+    "photos_one": "{{count}} photo ({{size}} Mo)",
+    "photos_other": "{{count}} photos ({{size}} Mo)",
+    "export": "Exporter mes données",
+    "exportHint": "Vous recevez une archive ZIP avec toutes les fiches, le journal et les photos originales. Gardez-la ailleurs que sur le serveur : elle suffit pour tout restaurer.",
+    "gps": "Les photos originales peuvent contenir la position GPS de la prise de vue. Ne partagez cette archive qu’avec des personnes de confiance.",
+    "download": "Télécharger l’archive"
   }
 }

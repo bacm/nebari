@@ -107,6 +107,26 @@ export function photoFile(dataDir: string, { id, format }: { id: string; format:
 export const clearIncoming = (dataDir: string) =>
   rm(path.join(dataDir, "photos", "incoming"), { recursive: true, force: true });
 
+/** Where to write a file until it is known to be a photo. */
+export async function newIncoming(dataDir: string) {
+  for (const folder of ["incoming", "originals", "previews"]) {
+    await mkdir(path.join(dataDir, "photos", folder), { recursive: true });
+  }
+  return path.join(dataDir, "photos", "incoming", randomUUID());
+}
+
+/** Makes the previews of a file, then moves it untouched among the originals. Null when it is not a photo. */
+export async function storePhoto(dataDir: string, id: string, incoming: string) {
+  const info = await inspectImage(incoming);
+  const previews = info && (await makePreviews(incoming, info, [480, 1600]));
+  if (!previews) return null;
+  const place = { id, format: info.format };
+  await writeFile(photoFile(dataDir, place, "miniature"), previews[0]);
+  await writeFile(photoFile(dataDir, place, "ecran"), previews[1]);
+  await rename(incoming, photoFile(dataDir, place, "original"));
+  return info;
+}
+
 // One photo at a time: decoding several at once could exhaust the memory of a small server.
 let queue: Promise<unknown> = Promise.resolve();
 function inTurn<T>(task: () => Promise<T>) {
@@ -128,10 +148,7 @@ export async function addPhoto(
 ) {
   getTree(db, userId, treeId);
   if (!body) throw new Response(null, { status: 400 });
-  for (const folder of ["incoming", "originals", "previews"]) {
-    await mkdir(path.join(dataDir, "photos", folder), { recursive: true });
-  }
-  const incoming = path.join(dataDir, "photos", "incoming", randomUUID());
+  const incoming = await newIncoming(dataDir);
   try {
     await receive(body, incoming);
     return await inTurn(async () => {
@@ -139,22 +156,17 @@ export async function addPhoto(
       if (existing?.treeId === treeId) return toView(existing);
       if (existing) throw new Response(null, { status: 404 });
 
-      const info = await inspectImage(incoming);
-      if (!info) throw new Response(null, { status: 415 });
-      const place = { id, format: info.format };
-      const previews = await makePreviews(incoming, info, [480, 1600]);
-      if (!previews) throw new Response(null, { status: 415 });
-      await writeFile(photoFile(dataDir, place, "miniature"), previews[0]);
-      await writeFile(photoFile(dataDir, place, "ecran"), previews[1]);
       const { size: bytes } = await stat(incoming);
-      await rename(incoming, photoFile(dataDir, place, "original"));
+      const info = await storePhoto(dataDir, id, incoming);
+      if (!info) throw new Response(null, { status: 415 });
 
       const now = new Date();
       const known = info.takenOn && isPastDay(info.takenOn, now) ? info.takenOn : null;
       const row = db
         .insert(photo)
         .values({
-          ...place,
+          id,
+          format: info.format,
           treeId,
           bytes,
           takenOn: known ?? (isPastDay(today, now) ? today : now.toISOString().slice(0, 10)),
