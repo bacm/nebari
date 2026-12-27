@@ -8,6 +8,9 @@ export default [
   // Everything else needs a session.
   layout("routes/protected.tsx", [
     index("routes/home.tsx"),
+    route("arbres/nouveau", "routes/tree-new.tsx"),
+    route("arbres/:treeId", "routes/tree.tsx"),
+    route("arbres/:treeId/modifier", "routes/tree-edit.tsx"),
     route("deconnexion", "routes/logout.ts"),
   ]),
 ] satisfies RouteConfig;

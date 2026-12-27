@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Form, Outlet } from "react-router";
+import { Form, Link, Outlet } from "react-router";
 import { requireUser } from "~/lib/session.server";
 import type { Route } from "./+types/protected";
 
@@ -15,7 +15,9 @@ export default function Protected() {
   return (
     <>
       <header className="mx-auto flex max-w-3xl items-center justify-between px-5 pt-4">
-        <span className="font-serif text-xl text-moss">{t("app.name")}</span>
+        <Link to="/" className="py-2 font-serif text-xl text-moss">
+          {t("app.name")}
+        </Link>
         <Form method="post" action="/deconnexion">
           <button type="submit" className="min-h-11 text-muted underline underline-offset-4">
             {t("logout")}

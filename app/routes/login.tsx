@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { data, Form, redirect, useNavigation } from "react-router";
+import { field, primaryButton } from "~/components/ui";
 import { readSmallForm } from "~/lib/form.server";
 import { auth, callAuth } from "~/lib/services.server";
 import type { Route } from "./+types/login";
@@ -28,9 +29,6 @@ export async function action({ request }: Route.ActionArgs) {
   console.error("Sign-in failed", response.status, await response.text());
   return data({ error: "unavailable", email } as const, { status: 502 });
 }
-
-const field =
-  "mt-1 block min-h-12 w-full rounded-lg border border-line bg-surface px-3 text-base outline-none focus-visible:border-moss focus-visible:ring-2 focus-visible:ring-moss";
 
 export default function Login({ actionData }: Route.ComponentProps) {
   const { t } = useTranslation();
@@ -73,7 +71,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
         <button
           type="submit"
           disabled={submitting}
-          className="min-h-12 w-full rounded-lg bg-moss font-medium text-paper disabled:opacity-60"
+          className={`${primaryButton} w-full`}
         >
           {submitting ? t("login.submitting") : t("login.submit")}
         </button>

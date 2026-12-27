@@ -18,11 +18,104 @@
   "logout": "Se déconnecter",
   "trees": {
     "title": "Mes arbres",
-    "empty": "Aucun arbre pour l’instant."
+    "empty": "Aucun arbre pour l’instant.",
+    "add": "Ajouter un arbre",
+    "search": "Rechercher par nom ou espèce",
+    "noMatch": "Aucun arbre ne correspond à « {{query}} ».",
+    "past": "Arbres sortis de la collection",
+    "pastEmpty": "Aucun arbre n’est sorti de la collection.",
+    "back": "Revenir à mes arbres"
   },
   "errors": {
     "notFound": "Cette page n’existe pas.",
     "unexpected": "Une erreur est survenue. Réessayez dans un instant.",
     "backHome": "Revenir à l’accueil"
+  },
+  "tree": {
+    "new": "Nouvel arbre",
+    "edit": "Modifier",
+    "editTitle": "Modifier {{name}}",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "notSaved": "Pas enregistré : le serveur ne répond pas. Votre saisie est toujours là, réessayez.",
+    "fixErrors": "Certains champs sont à corriger.",
+    "sections": {
+      "identity": "Identité",
+      "origin": "Origine",
+      "care": "Situation",
+      "training": "Formation"
+    },
+    "fields": {
+      "name": "Nom",
+      "species": "Espèce",
+      "scientificName": "Nom scientifique",
+      "cultivar": "Cultivar",
+      "acquiredOn": "Date d’acquisition",
+      "origin": "Provenance",
+      "price": "Prix (€)",
+      "location": "Emplacement",
+      "exposure": "Exposition",
+      "ageKind": "Âge",
+      "age": "Âge en années",
+      "currentStyle": "Style actuel",
+      "targetStyle": "Style envisagé",
+      "stages": "Stades de développement",
+      "notes": "Notes"
+    },
+    "hints": {
+      "name": "Le seul champ obligatoire.",
+      "species": "Le nom courant, par exemple « olivier ».",
+      "stages": "Plusieurs choix possibles."
+    },
+    "none": "Non renseignée",
+    "exposure": {
+      "fullSun": "Plein soleil",
+      "partialShade": "Mi-ombre",
+      "shade": "Ombre",
+      "indoors": "Intérieur"
+    },
+    "ageKind": {
+      "unknown": "Inconnu",
+      "estimated": "Estimé",
+      "actual": "Réel"
+    },
+    "age": {
+      "unknown": "Inconnu",
+      "estimated_one": "Environ {{count}} an",
+      "estimated_other": "Environ {{count}} ans",
+      "actual_one": "{{count}} an",
+      "actual_other": "{{count}} ans"
+    },
+    "stage": {
+      "seedling": "Semis",
+      "cutting": "Bouture",
+      "youngPlant": "Jeune plant",
+      "preBonsai": "Pré-bonsaï",
+      "nebariDevelopment": "Développement du nebari",
+      "trunkThickening": "Grossissement du tronc",
+      "primaryBranches": "Construction des charpentières",
+      "ramification": "Ramification",
+      "refinement": "Raffinement",
+      "mature": "Arbre mature"
+    },
+    "status": {
+      "title": "Dans la collection ?",
+      "label": "Cet arbre est",
+      "change": "Mettre à jour",
+      "hint": "Un arbre sorti de la collection garde sa fiche et son historique.",
+      "current": "Dans ma collection",
+      "sold": "Vendu",
+      "given": "Offert",
+      "lost": "Perdu",
+      "archived": "Archivé"
+    },
+    "errors": {
+      "required": "Donnez un nom à cet arbre.",
+      "tooLong": "Ce texte est trop long.",
+      "invalidDate": "Cette date n’est pas valide.",
+      "invalidPrice": "Indiquez un montant, par exemple 45 ou 45,50.",
+      "invalidAge": "Indiquez un nombre d’années, ou choisissez « Inconnu »."
+    }
   }
 }

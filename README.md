@@ -15,14 +15,11 @@ npm run account -- moi@exemple.fr
 npm run dev                     # http://localhost:5173
 ```
 
-## Installer avec Docker
+## Installer
 
-1. Créer un fichier `.env` avec `NEBARI_URL` (l'adresse HTTPS publique) et `NEBARI_SECRET`.
-2. Lancer `docker compose up -d --build`.
-3. Créer le compte : `docker compose exec nebari npm run account -- moi@exemple.fr`. La même commande change le mot de passe.
-4. Placer un proxy HTTPS (Caddy, par exemple) devant `127.0.0.1:3000`. Il doit conserver l'en-tête `Host` et transmettre `X-Forwarded-Proto` et `X-Forwarded-For`. Caddy le fait par défaut, nginx doit être configuré.
+Le guide [Héberger Nebari sur un VPS](docs/hebergement.md) explique l'installation avec Docker et HTTPS, les mises à jour et le mot de passe oublié.
 
-Toutes les données sont dans le volume `nebari-data`.
+Pour utiliser un autre proxy que Caddy, il doit conserver l'en-tête `Host` et transmettre `X-Forwarded-Proto` et `X-Forwarded-For` depuis la même machine ou un réseau privé.
 
 ## Documentation
 
