@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigation } from "react-router";
-import { field, primaryButton, textLink } from "./ui";
+import { field, pageTitle, primaryButton, textLink } from "./ui";
 
 export type FormProps<Values> = {
   title: string;
@@ -42,7 +42,7 @@ export function useFields<Values extends object>(
 
   const row = (name: keyof Values & string, control: ReactNode) => (
     <div>
-      <label htmlFor={name}>{text("fields", name)}</label>
+      <label htmlFor={name} className="font-medium">{text("fields", name)}</label>
       {hints.includes(name) && (
         <p id={`${name}-hint`} className="text-sm text-muted">
           {text("hints", name)}
@@ -61,7 +61,7 @@ export function useFields<Values extends object>(
     <>
       {draftId && <input type="hidden" name="draftId" value={draftId} />}
       <title>{`${title} · ${t("app.name")}`}</title>
-      <h1 className="font-serif text-3xl wrap-anywhere">{title}</h1>
+      <h1 className={pageTitle}>{title}</h1>
       {errors && (
         <p role="alert" className="mt-4 text-danger">
           {t("form.fixErrors")}

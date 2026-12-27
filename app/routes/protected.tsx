@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Form, Link, Outlet } from "react-router";
+import { Icon } from "~/components/icon";
 import { requireUser } from "~/lib/session.server";
 import type { Route } from "./+types/protected";
 
@@ -14,17 +15,21 @@ export default function Protected() {
   const { t } = useTranslation();
   return (
     <>
-      <header className="mx-auto flex max-w-3xl items-center justify-between px-5 pt-4">
-        <Link to="/" className="py-2 font-serif text-xl text-moss">
+      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-3 sm:px-8">
+        <Link to="/" className="inline-flex min-h-12 items-center gap-2.5 text-lg font-semibold">
+          <img src="/icon.svg" alt="" width={34} height={34} className="rounded-lg" />
           {t("app.name")}
         </Link>
         <Form method="post" action="/deconnexion">
-          <button type="submit" className="min-h-11 text-muted underline underline-offset-4">
-            {t("logout")}
+          <button type="submit" className="-mr-3 flex min-h-12 min-w-12 items-center justify-center text-muted">
+            <span className="sr-only sm:not-sr-only">{t("logout")}</span>
+            <span className="sm:hidden">
+              <Icon name="signOut" />
+            </span>
           </button>
         </Form>
       </header>
-      <main className="mx-auto max-w-3xl px-5 py-8">
+      <main className="mx-auto max-w-6xl px-5 pt-4 pb-12 sm:px-8">
         <Outlet />
       </main>
     </>

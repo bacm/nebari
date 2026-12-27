@@ -17,8 +17,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="apple-mobile-web-app-title" content={i18n.t("app.name")} />
-        <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#171a15" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)" />
         <Meta />
         <Links />
       </head>
@@ -41,8 +41,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <main className="mx-auto max-w-sm px-6 py-20">
       <title>{t("app.name")}</title>
-      <h1 className="font-serif text-2xl">{t(notFound ? "errors.notFound" : "errors.unexpected")}</h1>
-      <Link to="/" className="mt-6 inline-block py-2 text-moss underline underline-offset-4">
+      <h1 className="text-2xl font-semibold">{t(notFound ? "errors.notFound" : "errors.unexpected")}</h1>
+      <Link to="/" className="mt-6 inline-block py-2 underline underline-offset-4">
         {t("errors.backHome")}
       </Link>
     </main>

@@ -4,7 +4,7 @@ import { Form } from "react-router";
 import { clockTime, EVENT_TYPES, type EventFormValues } from "~/lib/event";
 import { photoUrl } from "~/lib/photo";
 import { type FormProps, SaveBar, useFields } from "./form";
-import { PhotoUpload, usePhotoUpload } from "./photo-upload";
+import { PhotoButton, PhotoUploadStatus, usePhotoUpload } from "./photo-upload";
 import { field, textLink } from "./ui";
 
 export function EventForm({
@@ -35,6 +35,7 @@ export function EventForm({
       ref={form}
       method="post"
       noValidate
+      className="max-w-2xl"
       onSubmit={(event) => {
         if (!upload.mayLeave()) event.preventDefault();
       }}
@@ -59,7 +60,7 @@ export function EventForm({
         {row("description", <textarea {...input("description")} rows={4} className={`${field} py-3`} />)}
         {row("objective", <textarea {...input("objective")} rows={2} className={`${field} py-3`} />)}
         <fieldset>
-          <legend>{t("photo.heading")}</legend>
+          <legend className="mb-1 font-medium">{t("photo.heading")}</legend>
           {photoIds.length > 0 && (
             <ul className="mt-1 grid grid-cols-3 gap-3 sm:grid-cols-5">
               {photoIds.map((id, index) => (
@@ -68,7 +69,7 @@ export function EventForm({
                   <img
                     src={photoUrl(treeId, id, "miniature")}
                     alt={t("photo.number", { number: index + 1 })}
-                    className="aspect-square w-full rounded-lg bg-surface object-cover"
+                    className="aspect-square w-full rounded bg-surface object-cover"
                   />
                   <button
                     type="button"
@@ -82,7 +83,8 @@ export function EventForm({
               ))}
             </ul>
           )}
-          <PhotoUpload upload={upload} />
+          <PhotoButton upload={upload} />
+          <PhotoUploadStatus upload={upload} />
         </fieldset>
       </div>
       <SaveBar cancelTo={cancelTo} notSaved={notSaved} waitFor={upload.sending && t("photo.wait")} />

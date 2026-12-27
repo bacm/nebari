@@ -200,6 +200,23 @@ test("AC-12, AC-13: a backdated event takes its place, and the journal is filter
   await expectEntries(page, all);
 });
 
+test("AC-13: the journal ends with the acquisition, unless an event is older", async ({ page }) => {
+  const acquired = page.getByRole("paragraph").filter({ hasText: fr.journal.acquired });
+  await page.getByRole("link", { name: fr.tree.edit }).click();
+  await input(page, fr.tree.fields.acquiredOn).fill("2024-03-14");
+  await save(page);
+  await addEvent(page, type.wiring, "2024-03-14T09:30");
+  await expect(acquired).toContainText("14 mars 2024");
+  await openJournal(page);
+  await expect(acquired).toContainText("14 mars 2024");
+
+  await page.getByRole("link", { name: fr.journal.back }).click();
+  await expect(water(page)).toBeVisible();
+  await addEvent(page, type.repotting, "2023-03-14T09:30");
+  await expectEntries(page, [type.wiring, type.repotting]);
+  await expect(acquired).toBeHidden();
+});
+
 test("AC-09: watering without a network says so, and trying again records it once", async ({ page, context }) => {
   await context.setOffline(true);
   await water(page).click();

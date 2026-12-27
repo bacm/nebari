@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { BackLink } from "~/components/back-link";
 import { PhotoGrid } from "~/components/photo-grid";
-import { PhotoUpload, useGallery } from "~/components/photo-upload";
-import { textLink } from "~/components/ui";
+import { PhotoButton, PhotoUploadStatus, useGallery } from "~/components/photo-upload";
+import { pageTitle, sectionTitle } from "~/components/ui";
 import { listPhotos } from "~/lib/photos.server";
 import { db } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
@@ -18,20 +18,34 @@ export default function Photos({ loaderData: { name, photos: loaded }, params }:
   const { t } = useTranslation();
   const { upload, photos } = useGallery(params.treeId, loaded);
   const title = t("photo.title", { name });
+  // Without Map.groupBy, which older iPhones do not have.
+  const years = new Map<string, typeof photos>();
+  for (const photo of photos) {
+    const year = photo.takenOn.slice(0, 4);
+    years.set(year, [...(years.get(year) ?? []), photo]);
+  }
   return (
     <>
       <title>{`${title} · ${t("app.name")}`}</title>
-      <Link to={`/arbres/${params.treeId}`} className={textLink}>
-        {t("journal.back")}
-      </Link>
-      <h1 className="mt-2 font-serif text-3xl wrap-anywhere">{title}</h1>
-      <div className="my-4">
-        <PhotoUpload upload={upload} />
-      </div>
+      <BackLink to={`/arbres/${params.treeId}`}>{t("journal.back")}</BackLink>
+      <h1 className={pageTitle}>{t("photo.heading")}</h1>
+      <p className="mt-1 mb-5 text-muted wrap-anywhere">{name}</p>
+      <PhotoButton upload={upload} />
+      <PhotoUploadStatus upload={upload} />
       {photos.length === 0 ? (
-        <p className="text-muted">{t("photo.empty")}</p>
+        <p className="mt-4 text-muted">{t("photo.empty")}</p>
       ) : (
-        <PhotoGrid treeId={params.treeId} photos={photos} />
+        [...years].map(([year, photos], index) => (
+          <section key={year} className="mt-8">
+            <h2 className={`${sectionTitle} mb-3`}>{year}</h2>
+            <PhotoGrid
+              treeId={params.treeId}
+              photos={photos}
+              label={`${t("photo.heading")} ${year}`}
+              featured={index === 0}
+            />
+          </section>
+        ))
       )}
     </>
   );

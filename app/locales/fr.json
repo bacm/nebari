@@ -133,7 +133,8 @@
     "empty": "Le journal est vide pour l’instant.",
     "noMatch": "Aucun événement de ce type.",
     "older": "Voir les plus anciens",
-    "whole": "Tout le journal"
+    "whole": "Tout le journal",
+    "acquired": "Acquisition"
   },
   "event": {
     "new": "Nouvel événement · {{name}}",
