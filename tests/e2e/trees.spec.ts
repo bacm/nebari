@@ -215,4 +215,8 @@ test("AC-07: the search field always matches the list", async ({ page }) => {
   await home.click();
   await expect(treeLink(page, name)).toBeVisible();
   await expect(search).toHaveValue("");
+
+  await page.goBack();
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(search).toHaveValue("introuvable");
 });
