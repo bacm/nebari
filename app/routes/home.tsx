@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Form, Link, useNavigation, useSubmit } from "react-router";
+import { Form, Link, useNavigation, useNavigationType, useSubmit } from "react-router";
 import { field, primaryButton, textLink } from "~/components/ui";
 import { db } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
@@ -28,12 +28,14 @@ export default function Home({ loaderData: { past, query, trees } }: Route.Compo
   const { t } = useTranslation();
   const submit = useSubmit();
   const idle = useNavigation().state === "idle";
+  const typing = useNavigationType() === "REPLACE";
   const search = useRef<HTMLInputElement>(null);
 
-  // The search can change without typing, with the back button for example.
+  // The search can change without typing, with the back button for example. After typing, the
+  // field is already ahead of the URL: copying the URL into it would drop the latest letters.
   useEffect(() => {
-    if (idle && search.current && search.current.value !== query) search.current.value = query;
-  }, [idle, query]);
+    if (idle && !typing && search.current) search.current.value = query;
+  }, [idle, typing, query]);
 
   const title = t(past ? "trees.past" : "trees.title");
   const empty = query.trim()

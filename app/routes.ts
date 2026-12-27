@@ -11,6 +11,9 @@ export default [
     route("arbres/nouveau", "routes/tree-new.tsx"),
     route("arbres/:treeId", "routes/tree.tsx"),
     route("arbres/:treeId/modifier", "routes/tree-edit.tsx"),
+    route("arbres/:treeId/journal", "routes/journal.tsx"),
+    route("arbres/:treeId/journal/nouveau", "routes/event-new.tsx"),
+    route("arbres/:treeId/journal/:eventId", "routes/event-edit.tsx"),
     route("deconnexion", "routes/logout.ts"),
   ]),
 ] satisfies RouteConfig;

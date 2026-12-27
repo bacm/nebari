@@ -35,11 +35,6 @@
     "new": "Nouvel arbre",
     "edit": "Modifier",
     "editTitle": "Modifier {{name}}",
-    "save": "Enregistrer",
-    "saving": "Enregistrement…",
-    "cancel": "Annuler",
-    "notSaved": "Pas enregistré : le serveur ne répond pas. Votre saisie est toujours là, réessayez.",
-    "fixErrors": "Certains champs sont à corriger.",
     "sections": {
       "identity": "Identité",
       "origin": "Origine",
@@ -116,6 +111,82 @@
       "invalidDate": "Cette date n’est pas valide.",
       "invalidPrice": "Indiquez un montant, par exemple 45 ou 45,50.",
       "invalidAge": "Indiquez un nombre d’années, ou choisissez « Inconnu »."
+    },
+    "actionFailed": "Pas enregistré : le serveur ne répond pas. Réessayez."
+  },
+  "form": {
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "notSaved": "Pas enregistré : le serveur ne répond pas. Votre saisie est toujours là, réessayez.",
+    "fixErrors": "Certains champs sont à corriger."
+  },
+  "journal": {
+    "heading": "Journal",
+    "title": "Journal · {{name}}",
+    "back": "Revenir à la fiche",
+    "add": "Ajouter au journal",
+    "water": "J’ai arrosé",
+    "watered": "Arrosage enregistré.",
+    "all": "Tous les événements",
+    "filter": "Afficher",
+    "empty": "Le journal est vide pour l’instant.",
+    "noMatch": "Aucun événement de ce type.",
+    "older": "Voir les plus anciens",
+    "whole": "Tout le journal"
+  },
+  "event": {
+    "new": "Nouvel événement · {{name}}",
+    "edit": "Modifier l’événement",
+    "chooseType": "Choisir…",
+    "objective": "Objectif : {{text}}",
+    "fields": {
+      "type": "Type d’événement",
+      "customType": "Nom de l’événement",
+      "occurredAt": "Date et heure",
+      "description": "Description",
+      "objective": "Objectif"
+    },
+    "hints": {
+      "objective": "Ce que vous cherchez à obtenir."
+    },
+    "type": {
+      "observation": "Observation",
+      "watering": "Arrosage",
+      "fertilizing": "Fertilisation",
+      "repotting": "Rempotage",
+      "rootPruning": "Taille racinaire",
+      "structuralPruning": "Taille structurelle",
+      "maintenancePruning": "Taille d’entretien",
+      "pinching": "Pincement",
+      "wiring": "Ligature",
+      "unwiring": "Déligaturage",
+      "guyWiring": "Haubanage",
+      "defoliation": "Défoliation",
+      "layering": "Marcottage",
+      "grafting": "Greffe",
+      "cuttings": "Bouturage",
+      "deadwood": "Travail du bois mort",
+      "treatment": "Traitement phytosanitaire",
+      "exposureChange": "Changement d’exposition",
+      "groundPlanting": "Mise en pleine terre",
+      "groundLifting": "Sortie de pleine terre",
+      "potChange": "Changement de pot",
+      "flowering": "Floraison",
+      "fruiting": "Fructification",
+      "growthReading": "Relevé de croissance",
+      "custom": "Autre…"
+    },
+    "delete": "Supprimer cet événement",
+    "confirmDelete": "Supprimer définitivement cet événement ?",
+    "confirm": "Oui, supprimer",
+    "keep": "Non, le garder",
+    "errors": {
+      "required": "Choisissez un type d’événement.",
+      "customRequired": "Donnez un nom à cet événement.",
+      "invalidDate": "Indiquez une date et une heure valides.",
+      "future": "Cette date est dans le futur.",
+      "tooLong": "Ce texte est trop long."
     }
   }
 }
