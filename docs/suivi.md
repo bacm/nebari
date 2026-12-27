@@ -16,7 +16,7 @@ Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de
 États : À faire, En cours, En validation, Terminé. Une étape est terminée quand ses critères sont vérifiés par des tests ou par un essai noté dans la PR.
 
 ## Décisions attendues de Bruno
-- Louer le VPS et suivre le [guide d'installation](hebergement.md). C'est nécessaire pour les essais sur iPhone ci-dessous.
+- Installer Nebari sur le VPS et activer le déploiement automatique avec le [guide](hebergement.md). C'est nécessaire pour les essais sur iPhone ci-dessous.
 - Envoyer la fin du prompt, après « Prévoir des sources ». Rien n'est bloqué en attendant.
 
 ## À essayer sur un vrai iPhone

@@ -1,0 +1,22 @@
+# For a server without a web server: Caddy gets and renews the HTTPS certificate by itself.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      nebari:
+        condition: service_healthy
+    environment:
+      NEBARI_URL: ${NEBARI_URL}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

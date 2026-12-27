@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # deploys main again, from the Actions tab
 
 permissions:
   contents: read
@@ -31,8 +32,12 @@ jobs:
           path: playwright-report
 
   docker:
+    needs: test # only a version that passed is published
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t nebari .
@@ -45,3 +50,39 @@ jobs:
           done
           docker logs nebari
           exit 1
+      - name: Publish the image that was just checked
+        if: github.ref == 'refs/heads/main'
+        env:
+          IMAGE: ghcr.io/bacm/nebari:${{ github.sha }}
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag nebari "$IMAGE"
+          docker push "$IMAGE"
+
+  # Setup and meaning of the secrets: docs/hebergement.md
+  deploy:
+    needs: docker
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions: {}
+    steps:
+      # Simultaneous updates wait for each other on the server, which also ignores an older commit.
+      - name: Update the server
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+          HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
+          printf 'nebari %s\n' "$HOST_KEY" > ~/.ssh/known_hosts
+          # The server accepts this key for scripts/deploy.sh only, and reads the commit from here.
+          ssh -i ~/.ssh/deploy -p "$PORT" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o ServerAliveInterval=30 \
+            -o StrictHostKeyChecking=yes -o HostKeyAlias=nebari \
+            "nebari@$HOST" "$GITHUB_SHA"
