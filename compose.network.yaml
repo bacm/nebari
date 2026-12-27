@@ -1,0 +1,11 @@
+# Joins the Docker network of an existing web server, which reaches Nebari at nebari:3000.
+services:
+  nebari:
+    ports: !reset []
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    name: ${NEBARI_NETWORK:?Indiquez NEBARI_NETWORK dans .env}
+    external: true
