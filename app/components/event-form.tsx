@@ -22,7 +22,7 @@ export function EventForm({
   const [type, setType] = useState<string>(values?.type ?? "");
   // Photos join the gallery of the tree as soon as they are sent, and the event when it is saved.
   const [photoIds, setPhotoIds] = useState(savedPhotoIds);
-  const upload = usePhotoUpload(treeId, (id) => setPhotoIds((ids) => [...ids, id]));
+  const upload = usePhotoUpload(treeId, ({ id }) => setPhotoIds((ids) => [...ids, id]));
   const occurredAt = useRef<HTMLInputElement>(null);
 
   // Only the phone knows its own time.
@@ -31,7 +31,14 @@ export function EventForm({
   }, []);
 
   return (
-    <Form ref={form} method="post" noValidate>
+    <Form
+      ref={form}
+      method="post"
+      noValidate
+      onSubmit={(event) => {
+        if (!upload.mayLeave()) event.preventDefault();
+      }}
+    >
       {heading(title, draftId)}
       <div className="mt-8 space-y-5">
         {row(

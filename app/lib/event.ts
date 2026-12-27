@@ -66,7 +66,7 @@ export function readEventForm(form: FormData) {
 }
 
 export function readPhotoIds(form: FormData) {
-  const ids = z.array(z.uuid()).max(100).safeParse(form.getAll("photoIds"));
+  const ids = z.array(z.uuid()).max(1000).safeParse(form.getAll("photoIds"));
   if (!ids.success) throw new Response(null, { status: 400 });
   return ids.data;
 }

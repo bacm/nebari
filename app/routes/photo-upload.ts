@@ -9,11 +9,11 @@ import type { Route } from "./+types/photo-upload";
 export async function action({ request, params, context }: Route.ActionArgs) {
   if (!z.uuid().safeParse(params.photoId).success) throw new Response(null, { status: 400 });
   if (Number(request.headers.get("content-length")) > MAX_PHOTO_BYTES) throw new Response(null, { status: 413 });
-  await addPhoto(
+  const photo = await addPhoto(
     { db, dataDir },
     { userId: context.get(userContext).id, treeId: params.treeId },
     params.photoId,
     { body: request.body, today: new URL(request.url).searchParams.get("jour") ?? "" },
   );
-  return new Response(null, { status: 204 });
+  return Response.json(photo);
 }

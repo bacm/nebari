@@ -207,9 +207,12 @@
     "sending": "Envoi de la photo {{current}} sur {{total}}…",
     "wait": "Envoi des photos…",
     "retry": "Réessayer l’envoi",
+    "stop": "Interrompre l’envoi",
+    "leave": "Des photos ne sont pas encore envoyées et seront perdues. Continuer quand même ?",
     "problem": {
+      "stopped": "{{name}} n’a pas été envoyée.",
       "failed": "{{name}} n’a pas été envoyée : le serveur ne répond pas.",
-      "signedOut": "{{name}} n’a pas été envoyée : reconnectez-vous dans un autre onglet, puis réessayez.",
+      "signedOut": "{{name}} n’a pas été envoyée : votre session a expiré. Reconnectez-vous dans un autre onglet et réessayez, ou rechargez l’application et choisissez-la de nouveau.",
       "tooLarge": "{{name}} dépasse 50 Mo.",
       "unsupported": "{{name}} n’est pas une photo lisible. Formats acceptés : HEIC, JPEG, PNG et WebP."
     },

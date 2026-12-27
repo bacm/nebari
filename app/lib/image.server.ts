@@ -34,21 +34,31 @@ function exifDay(exif: Buffer) {
   }
 }
 
-/** Writes smaller copies, upright, in sRGB and without metadata, so without GPS position. */
-export async function writePreviews(file: string, info: ImageInfo, previews: { to: string; side: number }[]) {
+/**
+ * Smaller copies, upright, in sRGB and without metadata, so without GPS position.
+ * Null when the image is damaged. Any other error is a failure of the server.
+ */
+export async function makePreviews(file: string, info: ImageInfo, sides: number[]) {
   const source = info.needsDecoder ? await decodeHeic(file, info.icc) : file;
+  if (!source) return null;
   const image = sharp(source, options).autoOrient();
-  for (const { to, side } of previews) {
-    await image
+  const previews: Buffer[] = [];
+  for (const side of sides) {
+    const preview = await image
       .clone()
       .resize(side, side, { fit: "inside", withoutEnlargement: true })
       .webp({ quality: 80 })
-      .toFile(to);
+      .toBuffer()
+      .catch(() => null);
+    if (!preview) return null;
+    previews.push(preview);
   }
+  return previews;
 }
 
 async function decodeHeic(file: string, icc: Buffer | undefined) {
-  const { width, height, data } = await new Promise<{ width: number; height: number; data: Uint8ClampedArray }>(
+  type Pixels = { width: number; height: number; data: Uint8ClampedArray };
+  const pixels = await new Promise<Pixels | null>(
     (resolve, reject) => {
       // Run by Node from its source, in development as in production.
       const worker = new Worker(path.resolve("app/lib/heic-worker.ts"), { workerData: file });
@@ -57,6 +67,8 @@ async function decodeHeic(file: string, icc: Buffer | undefined) {
       worker.once("exit", () => reject(new Error("The HEIC decoder stopped without an image.")));
     },
   );
+  if (!pixels) return null;
+  const { width, height, data } = pixels;
   const jpeg = await sharp(data, { raw: { width, height, channels: 4 }, limitInputPixels: MAX_PIXELS })
     .resize(2400, 2400, { fit: "inside", withoutEnlargement: true })
     .removeAlpha()

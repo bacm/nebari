@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Link, useRevalidator } from "react-router";
+import { Link } from "react-router";
 import { PhotoGrid } from "~/components/photo-grid";
-import { PhotoUpload, usePhotoUpload } from "~/components/photo-upload";
+import { PhotoUpload, useGallery } from "~/components/photo-upload";
 import { textLink } from "~/components/ui";
 import { listPhotos } from "~/lib/photos.server";
 import { db } from "~/lib/services.server";
@@ -14,10 +14,9 @@ export function loader({ params, context }: Route.LoaderArgs) {
   return { name: getTree(db, key.userId, key.treeId).name, photos: listPhotos(db, key) };
 }
 
-export default function Photos({ loaderData: { name, photos }, params }: Route.ComponentProps) {
+export default function Photos({ loaderData: { name, photos: loaded }, params }: Route.ComponentProps) {
   const { t } = useTranslation();
-  const { revalidate } = useRevalidator();
-  const upload = usePhotoUpload(params.treeId, () => void revalidate());
+  const { upload, photos } = useGallery(params.treeId, loaded);
   const title = t("photo.title", { name });
   return (
     <>

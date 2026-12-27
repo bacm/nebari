@@ -1,12 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { mkdir, rename, rm, stat } from "node:fs/promises";
+import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Db } from "./db.server.ts";
-import { inspectImage, writePreviews } from "./image.server.ts";
+import { inspectImage, makePreviews } from "./image.server.ts";
 import { FORMATS, type Format, isPastDay, MAX_PHOTO_BYTES, type parsePhoto, type Size } from "./photo.ts";
 import { photo, tree } from "./schema.server.ts";
 import { getTree } from "./trees.server.ts";
@@ -97,13 +97,15 @@ export function updatePhoto(
     .run();
 }
 
-const PREVIEW_SIDES = { miniature: 480, ecran: 1600 } as const;
-
 export function photoFile(dataDir: string, { id, format }: { id: string; format: Format }, size: Size) {
   return size === "original"
     ? path.join(dataDir, "photos", "originals", `${id}.${FORMATS[format].extension}`)
     : path.join(dataDir, "photos", "previews", `${id}-${size}.webp`);
 }
+
+/** Photos cut short when the server stopped. Only for its start: nothing is being received yet. */
+export const clearIncoming = (dataDir: string) =>
+  rm(path.join(dataDir, "photos", "incoming"), { recursive: true, force: true });
 
 // One photo at a time: decoding several at once could exhaust the memory of a small server.
 let queue: Promise<unknown> = Promise.resolve();
@@ -132,33 +134,25 @@ export async function addPhoto(
   const incoming = path.join(dataDir, "photos", "incoming", randomUUID());
   try {
     await receive(body, incoming);
-    await inTurn(async () => {
+    return await inTurn(async () => {
       const existing = db.select().from(photo).where(eq(photo.id, id)).get();
-      if (existing?.treeId === treeId) return;
+      if (existing?.treeId === treeId) return toView(existing);
       if (existing) throw new Response(null, { status: 404 });
 
       const info = await inspectImage(incoming);
       if (!info) throw new Response(null, { status: 415 });
       const place = { id, format: info.format };
-      try {
-        await writePreviews(
-          incoming,
-          info,
-          (["miniature", "ecran"] as const).map((size) => ({
-            to: photoFile(dataDir, place, size),
-            side: PREVIEW_SIDES[size],
-          })),
-        );
-      } catch (error) {
-        console.error("Unreadable photo", error);
-        throw new Response(null, { status: 415 });
-      }
+      const previews = await makePreviews(incoming, info, [480, 1600]);
+      if (!previews) throw new Response(null, { status: 415 });
+      await writeFile(photoFile(dataDir, place, "miniature"), previews[0]);
+      await writeFile(photoFile(dataDir, place, "ecran"), previews[1]);
       const { size: bytes } = await stat(incoming);
       await rename(incoming, photoFile(dataDir, place, "original"));
 
       const now = new Date();
       const known = info.takenOn && isPastDay(info.takenOn, now) ? info.takenOn : null;
-      db.insert(photo)
+      const row = db
+        .insert(photo)
         .values({
           ...place,
           treeId,
@@ -168,7 +162,9 @@ export async function addPhoto(
           createdAt: now,
           updatedAt: now,
         })
-        .run();
+        .returning()
+        .get();
+      return toView(row);
     });
   } finally {
     await rm(incoming, { force: true });

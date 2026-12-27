@@ -1,6 +1,6 @@
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import { Readable } from "node:stream";
+import { createReadableStreamFromReadable } from "@react-router/node";
 import { z } from "zod";
 import { FORMATS, SIZES } from "~/lib/photo";
 import { getPhoto, photoFile } from "~/lib/photos.server";
@@ -28,5 +28,5 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     const name = `${photo.takenOn}-${photo.id.slice(0, 8)}.${FORMATS[photo.format].extension}`;
     headers.set("content-disposition", `attachment; filename="${name}"`);
   }
-  return new Response(Readable.toWeb(createReadStream(file)) as ReadableStream, { headers });
+  return new Response(createReadableStreamFromReadable(createReadStream(file)), { headers });
 }

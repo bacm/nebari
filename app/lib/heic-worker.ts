@@ -3,5 +3,10 @@ import { readFile } from "node:fs/promises";
 import { parentPort, workerData } from "node:worker_threads";
 import decode from "heic-decode";
 
-const { width, height, data } = await decode({ buffer: await readFile(workerData as string) });
-parentPort!.postMessage({ width, height, data }, [data.buffer]);
+const buffer = await readFile(workerData as string);
+try {
+  const { width, height, data } = await decode({ buffer });
+  parentPort!.postMessage({ width, height, data }, [data.buffer]);
+} catch {
+  parentPort!.postMessage(null);
+}
