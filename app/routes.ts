@@ -9,9 +9,8 @@ export default [
   layout("routes/protected.tsx", [
     index("routes/home.tsx"),
     route("arbres/nouveau", "routes/tree-new.tsx"),
-    route("arbres/nouveau/especes", "routes/species.ts"),
-    route("arbres/nouveau/photos/:photoId", "routes/draft-photo.ts"),
     route("arbres/:treeId", "routes/tree.tsx"),
+    route("arbres/:treeId/especes", "routes/species.ts"),
     route("arbres/:treeId/modifier", "routes/tree-edit.tsx"),
     route("arbres/:treeId/journal", "routes/journal.tsx"),
     route("arbres/:treeId/journal/nouveau", "routes/event-new.tsx"),

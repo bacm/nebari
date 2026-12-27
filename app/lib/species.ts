@@ -8,4 +8,9 @@ export type SpeciesProposal = {
 };
 
 /** `failed` tells an answer without any species from no answer at all. */
-export type SpeciesAnswer = { proposals: SpeciesProposal[]; failed: boolean };
+export type SpeciesAnswer = {
+  proposals: SpeciesProposal[];
+  /** What the proposals come from, to be shown with them. */
+  from: "photos" | "name" | "both";
+  failed: boolean;
+};

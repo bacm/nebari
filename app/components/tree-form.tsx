@@ -12,7 +12,7 @@ export function TreeForm({ title, values, errors, cancelTo, notSaved }: FormProp
   return (
     <Form ref={fields.form} method="post" noValidate className="max-w-2xl">
       {fields.heading(title)}
-      <div className="mt-8">{fields.row("name", <input {...fields.input("name")} required autoComplete="off" />)}</div>
+      <div className="mt-8">{fields.row("name", <input {...fields.input("name")} autoComplete="off" />)}</div>
       {PART_NAMES.map((part) => (
         <section key={part} className="mt-10">
           <h2 className={sectionTitle}>{t(`tree.parts.${part}`)}</h2>
@@ -29,7 +29,7 @@ export function TreeForm({ title, values, errors, cancelTo, notSaved }: FormProp
 export const useTreeFields = (
   values: FormProps<TreeFormValues>["values"],
   errors: FormProps<TreeFormValues>["errors"],
-) => useFields<TreeFormValues>("tree", { values, errors, hints: ["name", "species"] });
+) => useFields<TreeFormValues>("tree", { values, errors, hints: ["species"] });
 
 /** The fields of one part of the sheet, alone on the sheet or all together in the form. */
 export function PartFields({

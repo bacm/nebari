@@ -44,7 +44,8 @@ const optionalPrice = z
 
 const treeForm = z
   .object({
-    name: z.string().trim().min(1, "required").max(100, "tooLong"),
+    /** Empty for a tree added with photos and not named yet. */
+    name: z.string().trim().max(100, "tooLong"),
     species: optionalText(100),
     scientificName: optionalText(100),
     cultivar: optionalText(100),

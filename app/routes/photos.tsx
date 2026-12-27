@@ -14,9 +14,10 @@ export function loader({ params, context }: Route.LoaderArgs) {
   return { name: getTree(db, key.userId, key.treeId).name, photos: listPhotos(db, key) };
 }
 
-export default function Photos({ loaderData: { name, photos: loaded }, params }: Route.ComponentProps) {
+export default function Photos({ loaderData: { photos: loaded, ...tree }, params }: Route.ComponentProps) {
   const { t } = useTranslation();
   const { upload, photos } = useGallery(params.treeId, loaded);
+  const name = tree.name || t("tree.unnamed");
   const title = t("photo.title", { name });
   // Without Map.groupBy, which older iPhones do not have.
   const years = new Map<string, typeof photos>();
