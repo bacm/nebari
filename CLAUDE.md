@@ -6,7 +6,7 @@ Application web de suivi de bonsaïs, utilisée d'abord sur iPhone. Projet perso
 - Lis `docs/suivi.md` pour savoir où en est le projet, puis la spec de la version en cours dans `docs/specs/`.
 - Ne développe que ce qui est dans cette spec. Une idée hors spec va dans `docs/roadmap.md`.
 - `docs/reference/prompt-initial.md` est une archive. Ce n'est pas une liste de choses à faire.
-- La stack est décrite dans `docs/decisions/0001-stack.md`. Tant que son statut est « Proposée », demande l'accord de Bruno avant d'écrire du code applicatif.
+- La stack est décrite et validée dans `docs/decisions/0001-stack.md`. Un changement de stack demande l'accord de Bruno.
 
 ## Vocabulaire
 - **Nebari**, avec majuscule, est l'application. **Le nebari**, en minuscule, désigne les racines de surface d'un arbre.

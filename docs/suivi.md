@@ -6,7 +6,7 @@ Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de
 
 | Étape | Critères | État | PR |
 | :- | :- | :- | :- |
-| 0. Cadrage | Vision, feuille de route, spec, stack | En validation | |
+| 0. Cadrage | Vision, feuille de route, spec, stack | Terminé | |
 | 1. Socle | AC-01, AC-02 | À faire | |
 | 2. Arbres | AC-03 à AC-08 | À faire | |
 | 3. Journal | AC-09 à AC-13 | À faire | |
@@ -16,7 +16,6 @@ Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de
 États : À faire, En cours, En validation, Terminé. Une étape est terminée quand ses critères sont vérifiés par des tests ou par un essai noté dans la PR.
 
 ## Décisions attendues de Bruno
-- Valider la [stack](decisions/0001-stack.md).
 - Choisir l'hébergement, avant la mise en service de l'étape 1.
 - Envoyer la fin du prompt, après « Prévoir des sources ». Rien n'est bloqué en attendant.
 

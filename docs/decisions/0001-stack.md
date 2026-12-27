@@ -1,6 +1,6 @@
 # 0001 — Stack technique
 
-**Statut : Proposée** (27 décembre 2026), en attente de l'accord de Bruno.
+**Statut : Acceptée** par Bruno le 27 décembre 2026.
 
 ## Besoin
 
@@ -10,7 +10,7 @@
 - Le hors ligne n'est a priori pas essentiel.
 - Rester simple à maintenir pour une personne.
 
-## Proposition
+## Décision
 
 Une application web unique, ajoutée à l'écran d'accueil de l'iPhone. Un seul langage et un seul serveur à déployer.
 
