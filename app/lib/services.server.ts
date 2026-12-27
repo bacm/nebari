@@ -4,7 +4,7 @@ import { readEnv } from "./env.server.ts";
 
 const env = readEnv(process.env);
 
-export const { dataDir } = env;
+export const { dataDir, openai } = env;
 export const db = openDatabase(dataDir);
 export const auth = createAuth(db, env);
 

@@ -76,13 +76,15 @@ jobs:
           PORT: ${{ secrets.DEPLOY_PORT || '22' }}
           HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
           SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           umask 077
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy
           printf 'nebari %s\n' "$HOST_KEY" > ~/.ssh/known_hosts
           # The server accepts this key for scripts/deploy.sh only, and reads the commit from here.
-          ssh -i ~/.ssh/deploy -p "$PORT" \
+          # The key of OpenAI goes through the input: a command line can be seen by other programs.
+          printf '%s\n' "$OPENAI_API_KEY" | ssh -i ~/.ssh/deploy -p "$PORT" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o ServerAliveInterval=30 \
             -o StrictHostKeyChecking=yes -o HostKeyAlias=nebari \
             "nebari@$HOST" "$GITHUB_SHA"

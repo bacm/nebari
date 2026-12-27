@@ -4,6 +4,7 @@
 #
 # GitHub Actions runs it over SSH. Its key is limited to this script in
 # authorized_keys, so what it asks for arrives in SSH_ORIGINAL_COMMAND.
+# The first line of its input is the key of the OpenAI API, or nothing.
 set -euo pipefail
 
 IMAGE=ghcr.io/bacm/nebari
@@ -30,10 +31,29 @@ fail() {
   exit 1
 }
 
+# Keeps the key in .env, where compose.yaml reads it. Never prints it: the logs are public.
+save_openai_key() {
+  local key=$1
+  # Without a program such as grep, whose command line others could see.
+  [[ $'\n'$(<.env)$'\n' == *$'\n'"OPENAI_API_KEY=$key"$'\n'* ]] && return
+  (
+    umask 077
+    { awk '!/^OPENAI_API_KEY=/' .env && printf 'OPENAI_API_KEY=%s\n' "$key"; } >.env.new
+  )
+  mv .env.new .env
+  echo "Clé OpenAI enregistrée"
+}
+
 # Bash reads a script as it runs it. The function makes it read everything
 # before git replaces this very file.
 main() {
   cd "$(dirname "$(readlink -f "$0")")/.."
+
+  local openai_key=
+  if [[ -n ${SSH_ORIGINAL_COMMAND:-} ]]; then
+    read -r -t 10 openai_key || true
+    [[ $openai_key =~ ^[A-Za-z0-9_-]*$ ]] || fail "le secret OPENAI_API_KEY contient un caractère inattendu."
+  fi
 
   exec 9>.git/nebari-deploy.lock
   flock -w 600 9 || fail "une autre mise à jour est en cours."
@@ -65,6 +85,9 @@ main() {
   git -c advice.detachedHead=false checkout --quiet "$commit"
   # Compose always uses `latest`: a later `docker compose up` keeps this version.
   docker tag "$IMAGE:$commit" "$IMAGE:latest"
+  if [[ -n $openai_key ]]; then
+    save_openai_key "$openai_key"
+  fi
   docker compose up --detach --no-build --wait --wait-timeout 120 ||
     fail "Nebari n'a pas démarré. Voir « docker compose logs nebari » sur le serveur."
   if docker compose config --services | grep -qx caddy; then

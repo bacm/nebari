@@ -1,5 +1,5 @@
 import { type Page, expect } from "@playwright/test";
-import { createTree, fr, input, save, signIn, test, unique } from "./fixtures.ts";
+import { createTree, fr, input, openPart, part, save, signIn, test, unique } from "./fixtures.ts";
 
 const { fields, stage, status } = fr.tree;
 
@@ -14,106 +14,119 @@ test.beforeEach(async ({ page }) => {
 test("AC-03, AC-05: a name is enough to create a tree, and its age is then unknown", async ({ page }) => {
   const name = unique("Olivier");
   await page.getByRole("link", { name: fr.trees.add }).click();
-  await input(page, fields.name).fill(name);
-  await save(page);
+  await input(page, fr.newTree.name).fill(name);
+  await page.getByRole("button", { name: fr.newTree.add }).click();
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-  await expect(page.getByRole("term")).toHaveText([fields.ageKind]);
-  await expect(page.getByRole("definition")).toHaveText([fr.tree.ageKind.unknown]);
+  await expect(page.getByRole("list", { name: fr.tree.sheet.title }).getByRole("listitem")).toHaveText(
+    Object.entries(fr.tree.parts).map(([key, label]) => (key === "age" ? label + fr.tree.age.unknown : label)),
+  );
 
   await page.goto("/");
   await expect(treeLink(page, name)).toBeVisible();
 });
 
-test("AC-04, AC-05, AC-06: every field is saved, shown, and found again when editing", async ({ page }) => {
+test("AC-20: without a key for OpenAI, a photo and a name are enough", async ({ page }) => {
+  await page.getByRole("link", { name: fr.trees.add }).click();
+  await expect(page.getByText(fr.newTree.proposes)).toBeHidden();
+  await page.getByLabel(fr.newTree.choosePhoto).setInputFiles("tests/photos/rotated.jpg");
+  const name = unique("Photo");
+  await input(page, fr.newTree.name).fill(name);
+  await page.getByRole("button", { name: fr.newTree.add }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  await expect(page.getByRole("list", { name: fr.photo.heading }).getByRole("listitem")).toHaveCount(1);
+});
+
+test("AC-04, AC-05, AC-06, AC-21: every part is completed alone, shown, and found again when editing", async ({
+  page,
+}) => {
   const texts = {
-    name: unique("Érable"),
-    species: "Érable du Japon",
-    scientificName: "Acer palmatum",
-    cultivar: "Deshojo",
-    age: "25",
-    acquiredOn: "2019-03-14",
-    origin: "Pépinière de l’Étang",
-    price: "1234,50",
-    location: "Terrasse, étagère du haut",
-    currentStyle: "Moyogi",
-    targetStyle: "Sokan",
-    notes: "Première ligne\nSeconde ligne <b>& fin</b>",
+    species: { species: "Érable du Japon", scientificName: "Acer palmatum", cultivar: "Deshojo" },
+    origin: { acquiredOn: "2019-03-14", origin: "Pépinière de l’Étang", price: "1234,50" },
+    age: { age: "25" },
+    place: { location: "Terrasse, étagère du haut" },
+    training: { currentStyle: "Moyogi", targetStyle: "Sokan" },
+    notes: { notes: "Première ligne\nSeconde ligne <b>& fin</b>" },
   };
   const stages = [stage.nebariDevelopment, stage.ramification];
-  const facts = (age: string) => [
-    texts.species,
-    texts.scientificName,
-    texts.cultivar,
+  const summaries = (age: string) => ({
+    species: "Érable du Japon · Acer palmatum · Deshojo",
+    origin: "14 mars 2019 · Pépinière de l’Étang · 1 234,50 €",
     age,
-    "14 mars 2019",
-    texts.origin,
-    "1 234,50 €",
-    texts.location,
-    fr.tree.exposure.partialShade,
-    texts.currentStyle,
-    texts.targetStyle,
-  ];
-  const expectSheet = async (age: string) => {
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(texts.name);
-    await expect(page.getByRole("definition")).toHaveText(facts(age));
-    await expect(page.getByRole("list", { name: fields.stages }).getByRole("listitem")).toHaveText(stages);
-    await expect(page.getByText(texts.notes)).toBeVisible();
+    place: `Terrasse, étagère du haut · ${fr.tree.exposure.partialShade}`,
+    training: `Moyogi · Vers Sokan · ${stages.join(" · ")}`,
+    notes: texts.notes.notes,
+  });
+  const expectSheet = async (name: string, age: string) => {
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    for (const [key, text] of Object.entries(summaries(age))) {
+      await expect(part(page, key as keyof typeof texts)).toHaveText(fr.tree.parts[key as keyof typeof texts] + text);
+    }
   };
+  const name = unique("Érable");
+  await createTree(page, name);
 
-  await page.getByRole("link", { name: fr.trees.add }).click();
-  // The age can only be typed once its kind is chosen.
-  await input(page, fields.ageKind).selectOption(fr.tree.ageKind.estimated);
-  await input(page, fields.exposure).selectOption(fr.tree.exposure.partialShade);
-  for (const [field, text] of Object.entries(texts)) {
-    await input(page, fields[field as keyof typeof texts]).fill(text);
+  for (const [key, values] of Object.entries(texts)) {
+    await openPart(page, key as keyof typeof texts);
+    // The age can only be typed once its kind is chosen.
+    if (key === "age") await page.getByText(fr.tree.ageKind.estimated, { exact: true }).click();
+    if (key === "place") await page.getByText(fr.tree.exposure.partialShade, { exact: true }).click();
+    if (key === "training") for (const label of stages) await page.getByText(label, { exact: true }).click();
+    for (const [field, text] of Object.entries(values)) {
+      await input(page, fields[field as keyof typeof fields]).fill(text);
+    }
+    await save(page);
+    await expect(page.getByRole("dialog")).toBeHidden();
   }
-  for (const label of stages) await input(page, label).check();
-  await save(page);
-  await expectSheet("Environ 25 ans");
+  await expectSheet(name, "Environ 25 ans");
 
   await page.getByRole("link", { name: fr.tree.edit }).click();
-  for (const [field, text] of Object.entries(texts)) {
-    await expect(input(page, fields[field as keyof typeof texts])).toHaveValue(text);
+  await expect(input(page, fields.name)).toHaveValue(name);
+  for (const values of Object.values(texts)) {
+    for (const [field, text] of Object.entries(values)) {
+      await expect(input(page, fields[field as keyof typeof fields])).toHaveValue(text);
+    }
   }
-  await expect(input(page, fields.ageKind)).toHaveValue("estimated");
-  await expect(input(page, fields.exposure)).toHaveValue("partialShade");
+  await expect(input(page, fr.tree.ageKind.estimated)).toBeChecked();
+  await expect(input(page, fr.tree.exposure.partialShade)).toBeChecked();
   for (const label of Object.values(stage)) {
     await expect(input(page, label)).toBeChecked({ checked: stages.includes(label) });
   }
 
   // Changing one field leaves all the others as they were.
-  await input(page, fields.ageKind).selectOption(fr.tree.ageKind.actual);
+  await page.getByText(fr.tree.ageKind.actual, { exact: true }).click();
   await save(page);
-  await expectSheet("25 ans");
+  await expectSheet(name, "25 ans");
 });
 
-test("AC-03, AC-04: a mistake keeps what was typed and moves to the field to correct", async ({ page }) => {
+test("AC-04, AC-21: a mistake keeps what was typed and moves to the field to correct", async ({ page }) => {
   const name = unique("Pin");
-  await page.getByRole("link", { name: fr.trees.add }).click();
+  await createTree(page, name);
+  await openPart(page, "origin");
+  await input(page, fields.origin).fill("Marché");
+  await input(page, fields.price).fill("cher");
+  await save(page);
+  await expect(input(page, fields.price)).toBeFocused();
+  await expect(input(page, fields.price)).toHaveAccessibleDescription(fr.tree.errors.invalidPrice);
+  await expect(input(page, fields.origin)).toHaveValue("Marché");
+  await input(page, fields.price).fill("45");
+  await save(page);
+  await expect(part(page, "origin")).toContainText("Marché · 45,00");
+
+  // The whole form behaves the same way.
+  await page.getByRole("link", { name: fr.tree.edit }).click();
   await input(page, fields.name).fill("   ");
   await input(page, fields.species).fill("Pin sylvestre");
-  await input(page, fields.price).fill("cher");
-  await input(page, stage.cutting).check();
+  await page.getByText(stage.cutting, { exact: true }).click();
   await save(page);
-
   await expect(page.getByRole("alert")).toHaveText(fr.form.fixErrors);
   await expect(input(page, fields.name)).toBeFocused();
   await expect(input(page, fields.name)).toHaveAccessibleDescription(`${fr.tree.hints.name} ${fr.tree.errors.required}`);
   await expect(input(page, fields.species)).toHaveValue("Pin sylvestre");
-  await expect(input(page, fields.price)).toHaveValue("cher");
   await expect(input(page, stage.cutting)).toBeChecked();
-
   await input(page, fields.name).fill(name);
   await save(page);
-  await expect(input(page, fields.price)).toBeFocused();
-  await expect(input(page, fields.price)).toHaveAccessibleDescription(fr.tree.errors.invalidPrice);
-  await expect(input(page, fields.name)).toHaveValue(name);
-
-  await input(page, fields.price).fill("45");
-  await save(page);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-  await expect(page.getByRole("definition").first()).toHaveText("Pin sylvestre");
+  await expect(part(page, "species")).toContainText("Pin sylvestre");
 });
 
 test("AC-07: the list is filtered by name or species while typing", async ({ page }) => {
@@ -171,7 +184,7 @@ test("AC-08: a tree leaves the collection, keeps its sheet, and can come back", 
   await expect(treeLink(page, name)).toContainText(status.archived);
   await treeLink(page, name).click();
   await expect(page).toHaveURL(sheet);
-  await expect(page.getByRole("definition").first()).toHaveText("Ficus retusa");
+  await expect(part(page, "species")).toContainText("Ficus retusa");
 
   await change(status.current);
   await expect(page.getByRole("paragraph").filter({ hasText: status.archived })).toBeHidden();
@@ -186,21 +199,27 @@ test("AC-04: the address of a tree that does not exist gives a clear 404", async
   }
 });
 
-test("AC-03: losing the connection while saving keeps everything typed", async ({ page, context }) => {
+test("AC-03, AC-21: losing the connection while saving keeps everything typed", async ({ page, context }) => {
   const name = unique("Hors réseau");
   await page.getByRole("link", { name: fr.trees.add }).click();
-  await input(page, fields.name).fill(name);
-  await input(page, fields.notes).fill("Une longue note");
+  await input(page, fr.newTree.name).fill(name);
+  await context.setOffline(true);
+  await page.getByRole("button", { name: fr.newTree.add }).click();
+  await expect(page.getByRole("alert")).toHaveText(fr.form.notSaved);
+  await expect(input(page, fr.newTree.name)).toHaveValue(name);
+  await context.setOffline(false);
+  await page.getByRole("button", { name: fr.newTree.add }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
 
+  await openPart(page, "notes");
+  await input(page, fields.notes).fill("Une longue note");
   await context.setOffline(true);
   await save(page);
   await expect(page.getByRole("alert")).toHaveText(fr.form.notSaved);
   await expect(input(page, fields.notes)).toHaveValue("Une longue note");
-
   await context.setOffline(false);
   await save(page);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-  await expect(page.getByText("Une longue note")).toBeVisible();
+  await expect(part(page, "notes")).toContainText("Une longue note");
 });
 
 test("AC-07: the search field always matches the list", async ({ page }) => {

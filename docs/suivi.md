@@ -13,12 +13,13 @@ Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de
 | 4. Photos | AC-14 à AC-17, photos des événements (AC-11) et de la liste (AC-07) | En validation | [5](https://github.com/bacm/nebari/pull/5) |
 | 5. Données et mise en service | AC-18, AC-19 | En validation | [6](https://github.com/bacm/nebari/pull/6) |
 | 6. Apparence | Direction « Le tronc », choisie par Bruno ([décision](decisions/0005-apparence.md)) | En validation | [7](https://github.com/bacm/nebari/pull/7) |
+| 7. Ajout simplifié | AC-20, AC-21 | En validation | [8](https://github.com/bacm/nebari/pull/8) |
 
 États : À faire, En cours, En validation, Terminé. Une étape est terminée quand ses critères sont vérifiés par des tests ou par un essai noté dans la PR.
 
 ## Décisions attendues de Bruno
-- Installer Nebari sur le VPS et activer le déploiement automatique avec le [guide](hebergement.md). C'est nécessaire pour les essais sur iPhone ci-dessous.
 - Envoyer la fin du prompt, après « Prévoir des sources ». Rien n'est bloqué en attendant.
+- Ajouter le secret `OPENAI_API_KEY` dans GitHub, puis relancer le déploiement ([guide](hebergement.md#7-proposer-lespèce-avec-openai)). Sans lui, Nebari ne propose pas d'espèce.
 
 ## À essayer sur un vrai iPhone
 Ces essais demandent une installation accessible en HTTPS.
@@ -31,6 +32,9 @@ Ces essais demandent une installation accessible en HTTPS.
   - Verrouiller l'écran ou changer d'application pendant un envoi, puis réessayer.
 - Étape 5 : depuis l'application installée, télécharger l'archive de « Mes données » et l'ouvrir dans Fichiers.
 - Étape 6 : vérifier la nouvelle icône sur l'écran d'accueil (retirer puis rajouter Nebari si l'ancienne reste), la lisibilité dehors et le mode sombre.
+- Étape 7 :
+  - Avec la clé OpenAI, ajouter un arbre avec une vraie photo, puis un autre avec son nom. Les tests remplacent OpenAI par un faux serveur : la vraie API n'a pas encore été appelée.
+  - Vérifier l'aperçu d'une photo HEIC, et le panneau de la fiche quand le clavier est ouvert.
 
 ## Versions livrées
 Aucune pour l'instant.

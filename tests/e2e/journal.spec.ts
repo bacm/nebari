@@ -7,7 +7,8 @@ const { fields, type, errors } = fr.event;
 test.use({ timezoneId: "Pacific/Auckland" });
 const PHONE_CLOCK = { instant: "2025-01-15T22:30:00Z", local: "2025-01-16T11:30" };
 
-const entries = (page: Page) => page.getByRole("listitem");
+const entries = (page: Page) =>
+  page.getByRole("listitem").filter({ hasNot: page.getByRole("button") });
 const water = (page: Page) => page.getByRole("button", { name: fr.journal.water });
 const openForm = (page: Page) => page.getByRole("link", { name: fr.journal.add }).click();
 const openJournal = (page: Page) => page.getByRole("link", { name: fr.journal.whole }).click();

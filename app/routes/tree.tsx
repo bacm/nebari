@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Form, Link, useFetcher, useNavigation } from "react-router";
+import { data, Form, Link, useFetcher, useNavigation } from "react-router";
 import { z } from "zod";
 import { EventList } from "~/components/event-list";
 import { Icon } from "~/components/icon";
 import { PhotoGrid } from "~/components/photo-grid";
 import { PhotoButton, PhotoUploadStatus, useGallery } from "~/components/photo-upload";
+import { TreeSheet } from "~/components/tree-sheet";
 import { field, iconButton, pageTitle, primaryButton, sectionTitle, textLink } from "~/components/ui";
 import { newDraftId, readDraftId } from "~/lib/draft.server";
 import { clockTime, parseEvent } from "~/lib/event";
@@ -16,7 +17,7 @@ import { photoUrl } from "~/lib/photo";
 import { listPhotos } from "~/lib/photos.server";
 import { db } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
-import { longDate, STATUSES } from "~/lib/tree";
+import { longDate, PART_NAMES, PARTS, parseTree, readTreeForm, STATUSES, treeValues } from "~/lib/tree";
 import { getTree, updateTree } from "~/lib/trees.server";
 import type { Route } from "./+types/tree";
 
@@ -25,14 +26,17 @@ const LATEST = 4;
 
 export function loader({ params, context }: Route.LoaderArgs) {
   const userId = context.get(userContext).id;
-  const { priceCents, acquiredOn, birthYear, userId: _, ...tree } = getTree(db, userId, params.treeId);
+  const row = getTree(db, userId, params.treeId);
+  const { priceCents, acquiredOn, birthYear, userId: _, ...tree } = row;
+  const year = new Date().getFullYear();
   // Formatted here so that the server and the phone never disagree.
   return {
     ...tree,
+    values: treeValues(row, year),
     draftId: newDraftId(),
     journal: listEvents(db, { userId, treeId: params.treeId }, { limit: 5 }),
     photos: listPhotos(db, { userId, treeId: params.treeId }, LATEST),
-    age: birthYear === null ? null : new Date().getFullYear() - birthYear,
+    age: birthYear === null ? null : year - birthYear,
     price:
       priceCents === null
         ? null
@@ -56,6 +60,22 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     return { watered: true };
   }
 
+  if (form.has("part")) {
+    const part = z.enum(PART_NAMES).safeParse(form.get("part"));
+    if (!part.success) throw new Response(null, { status: 400 });
+    const year = new Date().getFullYear();
+    const values = treeValues(getTree(db, userId, params.treeId), year);
+    const sent = readTreeForm(form);
+    // The other parts keep what is saved, whatever the form contains.
+    const { tree, errors } = parseTree(
+      { ...values, ...Object.fromEntries(PARTS[part.data].map((name) => [name, sent[name]])) },
+      year,
+    );
+    if (!tree) return data({ errors }, { status: 422 });
+    updateTree(db, userId, params.treeId, tree);
+    return { completed: true };
+  }
+
   const status = z.enum(STATUSES).safeParse(form.get("status"));
   if (!status.success) throw new Response(null, { status: 400 });
   updateTree(db, userId, params.treeId, { status: status.data });
@@ -77,19 +97,27 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
   useEffect(() => setReady(true), []);
   const cover = photos.at(0);
   const result = busy ? undefined : actionData;
-  const facts = [
-    ["species", tree.species],
-    ["scientificName", tree.scientificName && <i>{tree.scientificName}</i>],
-    ["cultivar", tree.cultivar],
-    ["ageKind", t(`tree.age.${tree.ageKind}`, { count: tree.age ?? 0 })],
-    ["acquiredOn", tree.acquired?.date],
-    ["origin", tree.origin],
-    ["price", tree.price],
-    ["location", tree.location],
-    ["exposure", tree.exposure && t(`tree.exposure.${tree.exposure}`)],
-    ["currentStyle", tree.currentStyle],
-    ["targetStyle", tree.targetStyle],
-  ] as const;
+  const known = (...texts: ReactNode[]) => texts.filter(Boolean);
+  const sheet = (
+    <TreeSheet
+      values={tree.values}
+      summaries={{
+        species: known(tree.species, tree.scientificName && <i>{tree.scientificName}</i>, tree.cultivar),
+        origin: known(tree.acquired?.date, tree.origin, tree.price),
+        age: known(t(`tree.age.${tree.ageKind}`, { count: tree.age ?? 0 })),
+        place: known(tree.location, tree.exposure && t(`tree.exposure.${tree.exposure}`)),
+        training: known(
+          tree.currentStyle,
+          tree.targetStyle && t("tree.sheet.toward", { style: tree.targetStyle }),
+          ...tree.stages.map((stage) => t(`tree.stage.${stage}`)),
+        ),
+        notes: known(tree.notes),
+      }}
+    />
+  );
+  // Until there is a journal, the sheet to complete comes first. It stays there during the visit:
+  // moving it after a watering would close the part being filled in.
+  const [isNew] = useState(tree.journal.events.length === 0);
 
   return (
     <>
@@ -112,14 +140,8 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
             </Link>
           </div>
           {tree.status !== "current" && <p className="mt-1 font-medium">{t(`tree.status.${tree.status}`)}</p>}
-          {tree.stages.length > 0 && (
-            <ul aria-label={t("tree.fields.stages")} className="mt-2 text-muted">
-              {tree.stages.map((stage) => (
-                <li key={stage} className="inline not-last:after:content-['_·_']">
-                  {t(`tree.stage.${stage}`)}
-                </li>
-              ))}
-            </ul>
+          {tree.species && tree.species !== tree.name && (
+            <p className="mt-1.5 text-lg text-muted wrap-anywhere">{tree.species}</p>
           )}
 
           <div className="mt-5 flex gap-2.5">
@@ -161,7 +183,9 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
             </p>
           )}
 
-          <section className="mt-6">
+          {isNew && <div className="mt-6">{sheet}</div>}
+
+          <section className={isNew ? "mt-10" : "mt-6"}>
             <h2 className={`${sectionTitle} mb-5`}>{t("journal.heading")}</h2>
             {tree.journal.events.length === 0 ? (
               <p className="text-muted">{t("journal.empty")}</p>
@@ -195,24 +219,7 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
             )}
           </section>
 
-          <dl className="mt-8">
-            {facts.map(
-              ([name, value]) =>
-                value && (
-                  <div key={name} className="grid grid-cols-[9rem_1fr] gap-3 border-t border-line/40 py-3">
-                    <dt className="text-muted">{t(`tree.fields.${name}`)}</dt>
-                    <dd className="min-w-0 wrap-anywhere">{value}</dd>
-                  </div>
-                ),
-            )}
-          </dl>
-
-          {tree.notes && (
-            <section className="mt-8">
-              <h2 className={sectionTitle}>{t("tree.fields.notes")}</h2>
-              <p className="mt-2 whitespace-pre-wrap wrap-anywhere">{tree.notes}</p>
-            </section>
-          )}
+          {!isNew && <div className="mt-10">{sheet}</div>}
 
           <section className="mt-12 border-t border-line/40 pt-6">
             <h2 className={sectionTitle}>{t("tree.status.title")}</h2>

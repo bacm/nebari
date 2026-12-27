@@ -28,13 +28,31 @@ export async function signIn(page: Page, { email, password } = TEST_ACCOUNT) {
 // Both projects share one database: names are unique and the list is never assumed to be empty.
 export const unique = (name: string) => `${name} ${randomUUID().slice(0, 8)}`;
 
-export const input = (page: Page, label: string) => page.getByLabel(label, { exact: true });
+// A part of the sheet often has the name of its main field.
+export const input = (page: Page, label: string) =>
+  page.getByLabel(label, { exact: true }).and(page.locator("input, select, textarea"));
 export const save = (page: Page) => page.getByRole("button", { name: fr.form.save }).click();
 
 export async function createTree(page: Page, name: string, species = "") {
   await page.goto("/arbres/nouveau");
-  await input(page, fr.tree.fields.name).fill(name);
-  await input(page, fr.tree.fields.species).fill(species);
-  await save(page);
+  await input(page, fr.newTree.name).fill(name);
+  await page.getByRole("button", { name: fr.newTree.add }).click();
   await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
+  if (species) {
+    await openPart(page, "species");
+    await input(page, fr.tree.fields.species).fill(species);
+    await save(page);
+    await expect(part(page, "species")).toContainText(species);
+  }
+}
+
+/** One line of the sheet of a tree. */
+export const part = (page: Page, name: keyof typeof fr.tree.parts) =>
+  page.getByRole("list", { name: fr.tree.sheet.title }).getByRole("button", { name: fr.tree.parts[name] });
+
+export async function openPart(page: Page, name: keyof typeof fr.tree.parts) {
+  // The page may still be starting: a click then does nothing.
+  await expect(page.getByRole("button", { name: fr.journal.water })).toBeEnabled();
+  await part(page, name).click();
+  await expect(page.getByRole("dialog", { name: fr.tree.parts[name] })).toBeVisible();
 }

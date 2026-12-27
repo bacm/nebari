@@ -151,6 +151,20 @@ Pour finir, crée la variable de dépôt `DEPLOY_ENABLED` avec la valeur `true` 
 
 Pour essayer : [Actions, CI](https://github.com/bacm/nebari/actions/workflows/ci.yml), **Run workflow** sur `main`. La tâche `deploy` doit finir par « Nebari est à jour ».
 
+## 7. Proposer l'espèce avec OpenAI
+
+Facultatif. Sans cette étape, un arbre s'ajoute avec une photo et un nom, mais Nebari ne propose pas d'espèce.
+
+1. Crée une clé sur [platform.openai.com](https://platform.openai.com/api-keys). L'API est payante, à l'usage. Fixe aussi une limite de dépense sur ce site.
+2. Dans GitHub, ouvre l'environnement `production` de l'étape 6 et ajoute la clé dans **Environment secrets**, sous le nom `OPENAI_API_KEY`.
+3. Relance le déploiement : [Actions, CI](https://github.com/bacm/nebari/actions/workflows/ci.yml), **Run workflow** sur `main`. La tâche `deploy` affiche « Clé OpenAI enregistrée », sans montrer la clé.
+
+GitHub transmet la clé au serveur, qui la garde dans `/home/nebari/nebari/.env`. Pour la changer, modifie le secret et relance le déploiement. Pour la retirer, supprime le secret, puis la ligne `OPENAI_API_KEY` de ce fichier, et lance `docker compose up -d`.
+
+Sans déploiement automatique, ajoute la ligne `OPENAI_API_KEY=` suivie de la clé dans ce fichier, puis lance `docker compose up -d`.
+
+Si Nebari affiche « OpenAI n'a pas répondu », `docker compose logs nebari` donne le code d'erreur : 401 pour une clé refusée, 429 pour un crédit épuisé ou une limite atteinte.
+
 ## Ce que fait une mise à jour
 
 1. Les tests passent et l'image démarre dans GitHub. Sinon, rien n'est déployé.
