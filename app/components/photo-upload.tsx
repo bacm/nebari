@@ -4,7 +4,8 @@ import { useBlocker } from "react-router";
 import { clockTime } from "~/lib/event";
 import { MAX_PHOTO_BYTES } from "~/lib/photo";
 import type { PhotoView } from "~/lib/photos.server";
-import { textLink } from "./ui";
+import { Icon } from "./icon";
+import { iconButton, secondaryButton, textLink } from "./ui";
 
 type Problem = "failed" | "stopped" | "signedOut" | "tooLarge" | "unsupported";
 type Upload = { id: string; file: File; problem?: Problem };
@@ -103,28 +104,39 @@ export function useGallery(treeId: string, loaded: PhotoView[]) {
   return { upload, photos };
 }
 
-export function PhotoUpload({ upload }: { upload: ReturnType<typeof usePhotoUpload> }) {
+type UploadState = ReturnType<typeof usePhotoUpload>;
+
+/** `compact` shows only the icon: the text is then for screen readers. */
+export function PhotoButton({ upload, compact = false }: { upload: UploadState; compact?: boolean }) {
+  const { t } = useTranslation();
+  return (
+    // The iPhone then offers its camera and its photo library.
+    <label
+      className={`${compact ? iconButton : secondaryButton} relative cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink`}
+    >
+      <Icon name="camera" />
+      <span className={compact ? "sr-only" : ""}>{t("photo.add")}</span>
+      <input
+        type="file"
+        accept="image/*"
+        multiple
+        className="sr-only"
+        onChange={(event) => {
+          upload.choose(event.target.files ?? []);
+          // Allows choosing the same photo again.
+          event.target.value = "";
+        }}
+      />
+    </label>
+  );
+}
+
+/** What is being sent, and what could not be. */
+export function PhotoUploadStatus({ upload }: { upload: UploadState }) {
   const { t } = useTranslation();
   const { sending, done, total, problems } = upload;
   return (
     <div>
-      {/* The iPhone then offers its camera and its photo library. */}
-      <label
-        className={`${textLink} cursor-pointer rounded has-focus-visible:outline-2 has-focus-visible:outline-moss`}
-      >
-        {t("photo.add")}
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          className="sr-only"
-          onChange={(event) => {
-            upload.choose(event.target.files ?? []);
-            // Allows choosing the same photo again.
-            event.target.value = "";
-          }}
-        />
-      </label>
       <p role="status" className={sending ? "text-muted" : "sr-only"}>
         {sending && t("photo.sending", { current: Math.min(done + 1, total), total })}
       </p>

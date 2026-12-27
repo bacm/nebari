@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
-import { primaryButton, textLink } from "~/components/ui";
+import { BackLink } from "~/components/back-link";
+import { pageTitle, primaryButton, sectionTitle } from "~/components/ui";
 import { measureArchive } from "~/lib/archive.server";
 import { LANGUAGE } from "~/lib/i18n";
 import { db } from "~/lib/services.server";
@@ -18,17 +18,15 @@ export default function Data({ loaderData: { trees, events, photos, size } }: Ro
   return (
     <>
       <title>{`${t("data.title")} · ${t("app.name")}`}</title>
-      <Link to="/" className={textLink}>
-        {t("trees.back")}
-      </Link>
-      <h1 className="mt-2 font-serif text-3xl">{t("data.title")}</h1>
+      <BackLink to="/">{t("trees.back")}</BackLink>
+      <h1 className={pageTitle}>{t("data.title")}</h1>
       <ul className="mt-4 text-muted">
         <li>{t("data.trees", { count: trees })}</li>
         <li>{t("data.events", { count: events })}</li>
         <li>{t("data.photos", { count: photos, size })}</li>
       </ul>
-      <section className="mt-8">
-        <h2 className="font-serif text-xl text-moss">{t("data.export")}</h2>
+      <section className="mt-8 max-w-2xl">
+        <h2 className={sectionTitle}>{t("data.export")}</h2>
         <p className="mt-2">{t("data.exportHint")}</p>
         <p id="gps" className="mt-4 border-l-4 border-danger pl-4">
           {t("data.gps")}

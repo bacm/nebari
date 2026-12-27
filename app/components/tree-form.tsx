@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Form } from "react-router";
 import { AGE_KINDS, EXPOSURES, STAGES, type TreeFormValues } from "~/lib/tree";
 import { type FormProps, SaveBar, useFields } from "./form";
-import { field } from "./ui";
+import { field, sectionTitle } from "./ui";
 
 export function TreeForm({ title, values, errors, cancelTo, draftId, notSaved }: FormProps<TreeFormValues>) {
   const { t } = useTranslation();
@@ -15,7 +15,7 @@ export function TreeForm({ title, values, errors, cancelTo, draftId, notSaved }:
   const [ageKind, setAgeKind] = useState(values?.ageKind ?? "unknown");
 
   return (
-    <Form ref={form} method="post" noValidate>
+    <Form ref={form} method="post" noValidate className="max-w-2xl">
       {heading(title, draftId)}
 
       <Section title={t("tree.sections.identity")}>
@@ -59,7 +59,7 @@ export function TreeForm({ title, values, errors, cancelTo, draftId, notSaved }:
 
       <Section title={t("tree.sections.training")}>
         <fieldset>
-          <legend>{t("tree.fields.stages")}</legend>
+          <legend className="font-medium">{t("tree.fields.stages")}</legend>
           <p className="text-sm text-muted">{t("tree.hints.stages")}</p>
           <div className="mt-1 grid sm:grid-cols-2">
             {STAGES.map((stage) => (
@@ -69,7 +69,7 @@ export function TreeForm({ title, values, errors, cancelTo, draftId, notSaved }:
                   name="stages"
                   value={stage}
                   defaultChecked={values?.stages.includes(stage)}
-                  className="size-5 accent-moss"
+                  className="size-5 accent-ink"
                 />
                 {t(`tree.stage.${stage}`)}
               </label>
@@ -89,7 +89,7 @@ export function TreeForm({ title, values, errors, cancelTo, draftId, notSaved }:
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mt-10">
-      <h2 className="font-serif text-xl text-moss">{title}</h2>
+      <h2 className={sectionTitle}>{title}</h2>
       <div className="mt-4 space-y-5">{children}</div>
     </section>
   );

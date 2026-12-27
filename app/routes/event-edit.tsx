@@ -57,7 +57,7 @@ export default function EditEvent({ loaderData, actionData, params }: Route.Comp
         {...actionData}
       />
       {/* A form of its own, so that the Enter key can never delete. */}
-      <Form method="post" className="mt-8" aria-label={t("event.delete")}>
+      <Form method="post" className="mt-8 max-w-2xl" aria-label={t("event.delete")}>
         <input type="hidden" name="intent" value="delete" />
         {confirming ? (
           <>

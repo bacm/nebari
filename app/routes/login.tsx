@@ -37,11 +37,11 @@ export default function Login({ actionData }: Route.ComponentProps) {
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center px-6 py-10">
       <title>{`${t("login.title")} · ${t("app.name")}`}</title>
       <img src="/icon.svg" alt="" width={72} height={72} className="rounded-2xl" />
-      <h1 className="mt-5 font-serif text-4xl">{t("app.name")}</h1>
-      <p className="mt-1 text-muted">{t("app.tagline")}</p>
+      <h1 className="mt-5 text-5xl font-semibold tracking-tight">{t("app.name")}</h1>
+      <p className="mt-2 text-muted">{t("app.tagline")}</p>
 
       <Form method="post" className="mt-10 space-y-5">
-        <label className="block">
+        <label className="block font-medium">
           {t("login.email")}
           <input
             className={field}
@@ -53,7 +53,7 @@ export default function Login({ actionData }: Route.ComponentProps) {
             defaultValue={actionData?.email}
           />
         </label>
-        <label className="block">
+        <label className="block font-medium">
           {t("login.password")}
           <input
             className={field}

@@ -30,8 +30,8 @@ Les lettres renvoient aux modules du [prompt initial](reference/prompt-initial.m
 - **v0.3 :** prochaine action envisagée, reliée aux tâches.
 
 ### C — Photos
-- **v0.1 :** galerie, chronologie, vues (faces, dessus, nebari, tronc, détail), prise de vue et import, original conservé, miniatures.
-- **v0.2 :** classement par année et saison, comparaison avant/après et côte à côte, superposition avec opacité, alignement manuel, rotation et recadrage non destructifs, repères pour retrouver un angle, suppression d'une photo envoyée par erreur.
+- **v0.1 :** galerie, chronologie par année, vues (faces, dessus, nebari, tronc, détail), prise de vue et import, original conservé, miniatures.
+- **v0.2 :** classement par saison, comparaison avant/après et côte à côte, superposition avec opacité, alignement manuel, rotation et recadrage non destructifs, repères pour retrouver un angle, suppression d'une photo envoyée par erreur.
 - **v0.3 :** rappels photographiques.
 - **v1.0 :** compression configurable, gestion des données EXIF, suppression des métadonnées sensibles dans les exports publics.
 - **Plus tard :** alignement automatique, timelapses.

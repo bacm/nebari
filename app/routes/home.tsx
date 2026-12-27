@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Form, Link, useNavigation, useNavigationType, useSubmit } from "react-router";
-import { field, primaryButton, textLink } from "~/components/ui";
+import { Icon } from "~/components/icon";
+import { field, pageTitle, primaryButton, textLink } from "~/components/ui";
 import { photoUrl } from "~/lib/photo";
 import { listCovers } from "~/lib/photos.server";
 import { db } from "~/lib/services.server";
@@ -50,11 +51,12 @@ export default function Home({ loaderData: { past, query, trees } }: Route.Compo
   return (
     <>
       <title>{`${title} · ${t("app.name")}`}</title>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-serif text-3xl">{title}</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className={`${pageTitle} min-w-0`}>{title}</h1>
         {!past && (
-          <Link to="/arbres/nouveau" className={primaryButton}>
-            {t("trees.add")}
+          <Link to="/arbres/nouveau" className={`${primaryButton} max-sm:w-12 max-sm:px-0`}>
+            <Icon name="add" />
+            <span className="max-sm:sr-only">{t("trees.add")}</span>
           </Link>
         )}
       </div>
@@ -63,7 +65,7 @@ export default function Home({ loaderData: { past, query, trees } }: Route.Compo
         <Form
           key={String(past)}
           role="search"
-          className="mt-6"
+          className="mt-5 max-w-md"
           onChange={(event) => submit(event.currentTarget, { replace: true })}
         >
           {past && <input type="hidden" name="liste" value="sortis" />}
@@ -86,21 +88,20 @@ export default function Home({ loaderData: { past, query, trees } }: Route.Compo
           {empty}
         </p>
       ) : (
-        <ul className="mt-4">
+        // Every other tree hangs a little lower, on both columns of a phone and on the four of a computer.
+        <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6 pb-10 sm:gap-x-6 lg:grid-cols-4">
           {trees.map((tree) => (
-            <li key={tree.id} className="border-b border-line/40">
-              <Link to={`/arbres/${tree.id}`} className="flex min-h-20 items-center gap-4 py-3">
+            <li key={tree.id} className="even:translate-y-10">
+              <Link to={`/arbres/${tree.id}`} className="block">
                 <img
-                  src={tree.coverId ? photoUrl(tree.id, tree.coverId, "miniature") : "/icon.svg"}
+                  src={tree.coverId ? photoUrl(tree.id, tree.coverId, "miniature") : "/tree.svg"}
                   alt=""
                   loading="lazy"
-                  className={`size-14 shrink-0 rounded-lg object-cover ${tree.coverId ? "" : "opacity-60"}`}
+                  className="aspect-4/5 w-full rounded bg-surface object-cover"
                 />
-                <span className="min-w-0">
-                  <span className="block text-lg wrap-anywhere">{tree.name}</span>
-                  <span className="block text-muted wrap-anywhere">
-                    {[past && t(`tree.status.${tree.status}`), tree.detail].filter(Boolean).join(" · ")}
-                  </span>
+                <span className="mt-2.5 block text-lg leading-tight font-semibold wrap-anywhere">{tree.name}</span>
+                <span className="mt-0.5 block text-sm text-muted wrap-anywhere">
+                  {[past && t(`tree.status.${tree.status}`), tree.detail].filter(Boolean).join(" · ")}
                 </span>
               </Link>
             </li>

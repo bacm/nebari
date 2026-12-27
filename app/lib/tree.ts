@@ -106,3 +106,8 @@ export function normalize(text: string) {
     .toLowerCase()
     .trim();
 }
+
+const dateFormat = new Intl.DateTimeFormat("fr", { dateStyle: "long", timeZone: "UTC" });
+
+/** A YYYY-MM-DD day, written out. */
+export const longDate = (day: string) => dateFormat.format(new Date(day));

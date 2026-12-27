@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { data, Form, Link, redirect } from "react-router";
+import { BackLink } from "~/components/back-link";
 import { SaveBar, useFields } from "~/components/form";
 import { textLink } from "~/components/ui";
 import { keepFormOnFailure } from "~/lib/keep-form";
@@ -44,15 +45,13 @@ export default function Photo({ loaderData, actionData, params }: Route.Componen
   });
   return (
     <>
-      <Link to={`/arbres/${treeId}/photos`} className={textLink}>
-        {t("photo.back")}
-      </Link>
+      <BackLink to={`/arbres/${treeId}/photos`}>{t("photo.back")}</BackLink>
       <img
         src={photoUrl(treeId, photoId, "ecran")}
         alt={t("photo.one")}
-        className="mt-2 mb-6 max-h-[75vh] w-full rounded-lg object-contain"
+        className="mt-2 mb-6 max-h-[75vh] max-w-full rounded"
       />
-      <Form ref={form} method="post" noValidate>
+      <Form ref={form} method="post" noValidate className="max-w-2xl">
         {heading(t("photo.one"))}
         <div className="mt-6 space-y-5">
           {row("takenOn", <input {...input("takenOn")} type="date" required />)}

@@ -69,12 +69,14 @@ test("AC-14, AC-17: photos sent together are sorted by date, and refused files d
   await openGallery(page);
   await expect(page).toHaveURL(/\/photos$/);
   await expectGallery(page, [UNDATED.day, HEIC.day, ROTATED.day]);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["2025", "2024", "2023"]);
 });
 
 test("AC-07, AC-15: a photo of the iPhone is shown everywhere and downloaded exactly as it was", async ({ page }) => {
   const name = await page.getByRole("heading", { level: 1 }).innerText();
   await choose(page, HEIC.path);
   await expectShown(gallery(page).locator("img"), 360);
+  await expectShown(page.locator('main img[src$="/ecran"]'), 600);
 
   await gallery(page).getByRole("link").click();
   await expectShown(page.getByRole("img", { name: fr.photo.one }), 600);
