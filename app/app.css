@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Iowan Old Style", "Palatino", Georgia, serif;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-moss: var(--moss);
+  --color-danger: var(--danger);
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: #f6f3ec;
+  --surface: #fffdf8;
+  --ink: #23271f;
+  --muted: #5d6356;
+  --line: #8b9082;
+  --moss: #3f5a36;
+  --danger: #a3281d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171a15;
+    --surface: #20241d;
+    --ink: #ece9e0;
+    --muted: #a9ae9f;
+    --line: #6d7365;
+    --moss: #a9c495;
+    --danger: #f2a093;
+  }
+}
+
+body {
+  @apply bg-paper text-ink;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}

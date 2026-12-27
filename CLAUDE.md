@@ -8,6 +8,16 @@ Application web de suivi de bonsaïs, utilisée d'abord sur iPhone. Projet perso
 - `docs/reference/prompt-initial.md` est une archive. Ce n'est pas une liste de choses à faire.
 - La stack est décrite et validée dans `docs/decisions/0001-stack.md`. Un changement de stack demande l'accord de Bruno.
 
+## Commandes
+- `npm run typecheck`, `npm test` (un fichier : `npx vitest run tests/unit/routes.test.ts`)
+- `npm run build && npm run test:e2e` : les tests e2e utilisent la version compilée. Projets `iphone` (WebKit) et `desktop` (Chromium).
+- `npm run db:generate -- --name <nom>` après un changement de `app/lib/schema.server.ts`. Les migrations s'appliquent au démarrage. Ne modifie jamais une migration déjà fusionnée.
+
+## Pièges
+- `server/`, `scripts/` et les fichiers de `app/lib/` qu'ils importent sont exécutés directement par Node : imports relatifs avec extension `.ts`, sans alias `~`.
+- Toute nouvelle page va dans le layout protégé de `app/routes.ts`.
+- Les textes affichés vont dans `app/locales/fr.json`.
+
 ## Vocabulaire
 - **Nebari**, avec majuscule, est l'application. **Le nebari**, en minuscule, désigne les racines de surface d'un arbre.
 - « Bonsai Craft » est l'ancien nom : ne l'utilise pas.

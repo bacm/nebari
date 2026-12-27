@@ -29,9 +29,9 @@ On crée un agent quand sa tâche revient souvent et que la session principale l
 | Technical Writer | Session principale, dans chaque PR | v1.0, pour les guides publics |
 | Code Reviewer | `code-reviewer` | En place |
 
-## Règles à automatiser à l'étape 1
+## Règles automatisées
 
-Ces règles ne doivent pas dépendre d'une consigne écrite :
+Ces règles ne dépendent pas d'une consigne écrite :
 - tests et vérification des types dans la CI à chaque PR ;
-- protection de la branche `main` ;
-- interdiction de lire les fichiers `.env` dans `.claude/settings.json`.
+- interdiction de lire `.env` et `data/` dans `.claude/settings.json` ;
+- à activer par Bruno sur GitHub : protection de la branche `main`.

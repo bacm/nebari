@@ -1,0 +1,51 @@
+{
+  "name": "nebari",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "react-router build",
+    "dev": "node --env-file-if-exists=.env node_modules/@react-router/dev/bin.cjs dev",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env server/index.ts",
+    "typecheck": "react-router typegen && tsc",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "account": "node --env-file-if-exists=.env scripts/account.ts"
+  },
+  "dependencies": {
+    "@better-auth/drizzle-adapter": "^1.7.32",
+    "@react-router/express": "^8.5.5",
+    "@react-router/node": "^8.5.5",
+    "better-auth": "^1.7.32",
+    "better-sqlite3": "^13.2.0",
+    "compression": "^1.8.2",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "i18next": "^27.2.17",
+    "isbot": "^5.1.36",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.5",
+    "react-router": "^8.5.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@react-router/dev": "^8.5.5",
+    "@tailwindcss/vite": "^4.2.2",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/compression": "^1.8.1",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^5.9.3",
+    "vite": "^8.0.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

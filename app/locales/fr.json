@@ -1,0 +1,28 @@
+{
+  "app": {
+    "name": "Nebari",
+    "tagline": "Le carnet de vos bonsaïs"
+  },
+  "login": {
+    "title": "Connexion",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "submitting": "Connexion…",
+    "errors": {
+      "invalid": "Adresse e-mail ou mot de passe incorrect.",
+      "rateLimited": "Trop de tentatives. Attendez quelques secondes avant de réessayer.",
+      "unavailable": "La connexion ne fonctionne pas pour le moment. Réessayez plus tard."
+    }
+  },
+  "logout": "Se déconnecter",
+  "trees": {
+    "title": "Mes arbres",
+    "empty": "Aucun arbre pour l’instant."
+  },
+  "errors": {
+    "notFound": "Cette page n’existe pas.",
+    "unexpected": "Une erreur est survenue. Réessayez dans un instant.",
+    "backHome": "Revenir à l’accueil"
+  }
+}
