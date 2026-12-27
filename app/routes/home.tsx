@@ -108,9 +108,14 @@ export default function Home({ loaderData: { past, query, trees } }: Route.Compo
         </ul>
       )}
 
-      <Link to={past ? "/" : "/?liste=sortis"} className={`${textLink} mt-8`}>
-        {t(past ? "trees.back" : "trees.past")}
-      </Link>
+      <div className="mt-8 flex flex-col items-start">
+        <Link to={past ? "/" : "/?liste=sortis"} className={textLink}>
+          {t(past ? "trees.back" : "trees.past")}
+        </Link>
+        <Link to="/donnees" className={textLink}>
+          {t("data.title")}
+        </Link>
+      </div>
     </>
   );
 }

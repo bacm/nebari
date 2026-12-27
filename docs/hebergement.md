@@ -174,9 +174,24 @@ Passe sur l'utilisateur avec `sudo -iu nebari`, puis `cd nebari` :
 - **`denied` ou `unauthorized` au téléchargement :** l'image n'est pas publique, voir l'étape 3.
 - **La tâche `deploy` ne se connecte pas :** le pare-feu doit accepter SSH depuis n'importe quelle adresse, car celles de GitHub changent. Si `/etc/ssh/sshd_config` contient `AllowUsers`, ajoutes-y `nebari`.
 
+## Sauvegarder et restaurer
+
+**Sauvegarder :** dans Nebari, ouvre **Mes données**, puis **Télécharger l'archive**. Fais-le régulièrement et garde le fichier ailleurs que sur le serveur. Rien n'est envoyé automatiquement. L'archive n'est pas chiffrée, et les photos originales peuvent contenir leur position GPS.
+
+**Restaurer :** il faut une installation vide, avec un compte et aucun arbre (étapes 1 à 5). Copie l'archive dans le dossier `nebari` du serveur, puis, avec l'utilisateur `nebari` et dans ce dossier :
+
+```sh
+archive=nebari-2026-12-27.zip
+chmod 644 "$archive"
+docker compose run --rm -v "$PWD/$archive:/tmp/archive.zip:ro" nebari npm run restore -- /tmp/archive.zip
+rm "$archive"
+```
+
+La commande vérifie chaque photo avant d'enregistrer quoi que ce soit. Si elle échoue, rien n'est restauré et tu peux recommencer. L'archive ne contient ni le compte ni le mot de passe.
+
 ## Bon à savoir
 
-- **Sauvegardes :** les copies faites avant chaque mise à jour restent sur le même serveur. Elles protègent d'une mise à jour ratée, pas d'une panne. L'export et la restauration arrivent à l'étape 5 de la v0.1. D'ici là, active la sauvegarde de l'hébergeur et ne garde pas dans Nebari la seule copie d'une photo.
+- **Copies de la base :** celles faites avant chaque mise à jour restent sur le même serveur et ne contiennent pas les photos. Elles protègent d'une mise à jour ratée, pas d'une panne.
 - **Mémoire :** prévois 1 Go libre. Une photo d'iPhone de 48 mégapixels peut en demander autant pendant quelques secondes.
 - **Données :** elles sont dans le volume Docker `nebari_nebari-data`. Ne lance jamais `docker compose down -v`, qui les effacerait.
 - **Mot de passe oublié :** relance la commande de création du compte avec la même adresse.

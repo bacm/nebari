@@ -1,0 +1,164 @@
+import { createReadStream, type ReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
+import type { Readable } from "node:stream";
+import { asc, count, eq, sum } from "drizzle-orm";
+import { ZipFile } from "yazl";
+import { z } from "zod";
+import type { Db } from "./db.server.ts";
+import { EVENT_TYPES } from "./event.ts";
+import { FORMATS, type Format, VIEWS } from "./photo.ts";
+import { photoFile } from "./photos.server.ts";
+import { event, photo, tree } from "./schema.server.ts";
+import { AGE_KINDS, EXPOSURES, STAGES, STATUSES } from "./tree.ts";
+
+/** Name of the data file in the archive. */
+export const DATA_FILE = "nebari.json";
+
+const text = z.string().nullable();
+const timestamps = {
+  createdAt: z.iso.datetime().transform((value) => new Date(value)),
+  updatedAt: z.iso.datetime().transform((value) => new Date(value)),
+};
+
+/**
+ * The content of nebari.json. An archive must stay readable for decades: after a change of
+ * format, increase `version` and keep reading the older ones.
+ */
+export const archiveSchema = z.strictObject({
+  format: z.literal("nebari"),
+  version: z.literal(1),
+  exportedAt: z.iso.datetime(),
+  trees: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      name: z.string(),
+      species: text,
+      scientificName: text,
+      cultivar: text,
+      acquiredOn: z.iso.date().nullable(),
+      origin: text,
+      priceCents: z.int().nullable(),
+      location: text,
+      exposure: z.enum(EXPOSURES).nullable(),
+      ageKind: z.enum(AGE_KINDS),
+      birthYear: z.int().nullable(),
+      currentStyle: text,
+      targetStyle: text,
+      stages: z.array(z.enum(STAGES)),
+      notes: text,
+      status: z.enum(STATUSES),
+      ...timestamps,
+    }),
+  ),
+  events: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      treeId: z.uuid(),
+      occurredAt: z.iso.datetime({ local: true }),
+      type: z.enum(EVENT_TYPES),
+      customType: text,
+      description: text,
+      objective: text,
+      ...timestamps,
+    }),
+  ),
+  photos: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      treeId: z.uuid(),
+      eventId: z.uuid().nullable(),
+      takenOn: z.iso.date(),
+      dateAssumed: z.boolean(),
+      view: z.enum(VIEWS).nullable(),
+      format: z.enum(Object.keys(FORMATS) as [Format]),
+      bytes: z.int(),
+      ...timestamps,
+    }),
+  ),
+});
+
+/** Where the original of a photo is in the archive. Its name says when it was taken. */
+export const archivedPhoto = ({ id, takenOn, format }: { id: string; takenOn: string; format: Format }) =>
+  `photos/${takenOn}-${id}.${FORMATS[format].extension}`;
+
+/** What an archive of this account would hold. */
+export function measureArchive(db: Db, userId: string) {
+  const trees = db.select({ n: count() }).from(tree).where(eq(tree.userId, userId)).get()!;
+  const events = db
+    .select({ n: count() })
+    .from(event)
+    .innerJoin(tree, eq(tree.id, event.treeId))
+    .where(eq(tree.userId, userId))
+    .get()!;
+  const photos = db
+    .select({ n: count(), bytes: sum(photo.bytes).mapWith(Number) })
+    .from(photo)
+    .innerJoin(tree, eq(tree.id, photo.treeId))
+    .where(eq(tree.userId, userId))
+    .get()!;
+  return { trees: trees.n, events: events.n, photos: photos.n, bytes: photos.bytes ?? 0 };
+}
+
+/** Everything of this account, read at once so that it is consistent. */
+function readAccount(db: Db, userId: string) {
+  return db.transaction((tx) => ({
+    trees: tx
+      .select()
+      .from(tree)
+      .where(eq(tree.userId, userId))
+      .orderBy(asc(tree.createdAt))
+      .all()
+      .map(({ userId: _, ...row }) => row),
+    events: tx
+      .select({ row: event })
+      .from(event)
+      .innerJoin(tree, eq(tree.id, event.treeId))
+      .where(eq(tree.userId, userId))
+      .orderBy(asc(event.occurredAt), asc(event.createdAt))
+      .all()
+      .map(({ row }) => row),
+    photos: tx
+      .select({ row: photo })
+      .from(photo)
+      .innerJoin(tree, eq(tree.id, photo.treeId))
+      .where(eq(tree.userId, userId))
+      .orderBy(asc(photo.takenOn), asc(photo.createdAt))
+      .all()
+      .map(({ row }) => row),
+  }));
+}
+
+/**
+ * A ZIP file with the data as JSON and the original photos, sent as it is made.
+ * Its size is known from the start, so the phone can show the progress and notice a cut.
+ */
+export async function createArchive({ db, dataDir }: { db: Db; dataDir: string }, userId: string, now: Date) {
+  const account = readAccount(db, userId);
+  // Checked before the first byte: afterwards, an error could only cut the download.
+  for (const row of account.photos) {
+    const { size } = await stat(photoFile(dataDir, row, "original"));
+    if (size !== row.bytes) throw new Error(`The original of photo ${row.id} has changed size.`);
+  }
+
+  const zip = new ZipFile();
+  const stream = zip.outputStream as Readable;
+  zip.on("error", (error) => stream.destroy(error));
+  let current: ReadStream | undefined;
+  stream.once("close", () => current?.destroy()); // The download may be abandoned in the middle of a photo.
+
+  const content = { format: "nebari", version: 1, exportedAt: now, ...account };
+  // Photos are already compressed, and only a ZIP without compression has a known size.
+  const options = { mtime: now, compress: false };
+  zip.addBuffer(Buffer.from(JSON.stringify(content, null, 2)), DATA_FILE, options);
+  for (const row of account.photos) {
+    zip.addReadStreamLazy(archivedPhoto(row), { ...options, mtime: row.createdAt, size: row.bytes }, (send) => {
+      current = createReadStream(photoFile(dataDir, row, "original"));
+      send(null, current);
+    });
+  }
+  const size = await new Promise<number>((resolve) => {
+    // The types forget that the size is given to this function.
+    zip.end(undefined, resolve as () => void);
+  });
+  return { stream, size };
+}

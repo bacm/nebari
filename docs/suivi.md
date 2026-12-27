@@ -11,7 +11,7 @@ Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de
 | 2. Arbres | AC-03 à AC-08 | En validation | [2](https://github.com/bacm/nebari/pull/2) |
 | 3. Journal | AC-09 à AC-13 | En validation | [3](https://github.com/bacm/nebari/pull/3) |
 | 4. Photos | AC-14 à AC-17, photos des événements (AC-11) et de la liste (AC-07) | En validation | [5](https://github.com/bacm/nebari/pull/5) |
-| 5. Données et mise en service | AC-18, AC-19 | À faire | |
+| 5. Données et mise en service | AC-18, AC-19 | En validation | [6](https://github.com/bacm/nebari/pull/6) |
 
 États : À faire, En cours, En validation, Terminé. Une étape est terminée quand ses critères sont vérifiés par des tests ou par un essai noté dans la PR.
 
@@ -28,6 +28,7 @@ Ces essais demandent une installation accessible en HTTPS.
   - Envoyer une photo prise depuis la page et plusieurs de la photothèque. Vérifier leur date, et le format du fichier avec « Télécharger l'original ».
   - Vérifier si une photo prise depuis la page est aussi enregistrée dans la photothèque.
   - Verrouiller l'écran ou changer d'application pendant un envoi, puis réessayer.
+- Étape 5 : depuis l'application installée, télécharger l'archive de « Mes données » et l'ouvrir dans Fichiers.
 
 ## Versions livrées
 Aucune pour l'instant.

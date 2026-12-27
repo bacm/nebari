@@ -18,6 +18,8 @@ export default [
     route("arbres/:treeId/photos/:photoId", "routes/photo.tsx"),
     route("arbres/:treeId/photos/:photoId/envoi", "routes/photo-upload.ts"),
     route("arbres/:treeId/photos/:photoId/:size", "routes/photo-file.ts"),
+    route("donnees", "routes/data.tsx"),
+    route("donnees/export", "routes/export.ts"),
     route("deconnexion", "routes/logout.ts"),
   ]),
 ] satisfies RouteConfig;
