@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
@@ -10,14 +10,11 @@ import { createEvent, deleteEvent, listEvents, updateEvent } from "~/lib/events.
 import { MAX_PHOTO_BYTES, parsePhoto } from "~/lib/photo";
 import {
   addPhoto,
-  adoptDraft,
-  canAdoptDraft,
   getPhoto,
   listCovers,
   listPhotos,
   photoFile,
-  readReducedDraft,
-  receiveDraft,
+  reducedPhotos,
   updatePhoto,
 } from "~/lib/photos.server";
 import { user } from "~/lib/schema.server";
@@ -187,44 +184,16 @@ test("AC-01: photos are out of reach for another user or through another tree", 
   await expect(send(sample("undated.jpg"), { key: stranger })).rejects.toEqual(status(404));
 });
 
-test("AC-15, AC-20: the photo of a new tree waits, then joins the tree untouched", async () => {
-  const id = randomUUID();
-  const store = { db, dataDir };
-  const file = sample("iphone.heic");
-  await receiveDraft(dataDir, "me", id, new Blob([new Uint8Array(file)]).stream());
-  expect(listPhotos(db, mine)).toEqual([]);
-  expect((await sharp((await readReducedDraft(dataDir, "me", id))!).metadata()).exif).toBeUndefined();
-
-  // Nobody else can see it or take it.
-  const theirs = { userId: "other", treeId: addTree("other") };
-  expect(await readReducedDraft(dataDir, "other", id)).toBeNull();
-  expect(await canAdoptDraft(store, theirs, id)).toBe(false);
-
-  expect(await canAdoptDraft(store, mine, id)).toBe(true);
-  await adoptDraft(store, mine, id, today);
-  expect(readFileSync(stored(id, "original")).equals(file)).toBe(true);
-  expect(readdirSync(path.join(dataDir, "photos", "drafts", "me"))).toEqual([]);
-
-  // The same request again, after a lost answer.
-  expect(await canAdoptDraft(store, mine, id)).toBe(true);
-  await adoptDraft(store, mine, id, today);
-  expect(listPhotos(db, mine)).toHaveLength(1);
-  expect(await canAdoptDraft(store, theirs, id)).toBe(false);
-  expect(await canAdoptDraft(store, mine, randomUUID())).toBe(false);
-});
-
-test("AC-20: a file that is not a photo is refused, and abandoned photos do not pile up", async () => {
-  const draft = (content: Buffer) => receiveDraft(dataDir, "me", randomUUID(), new Blob([new Uint8Array(content)]).stream());
-  const folder = path.join(dataDir, "photos", "drafts", "me");
-  await expect(draft(Buffer.from("texte"))).rejects.toEqual(status(415));
-  expect(readdirSync(folder)).toEqual([]);
-
-  await draft(sample("undated.jpg"));
-  const abandoned = readdirSync(folder);
-  expect(abandoned).toHaveLength(2);
-  const twoDaysAgo = Date.now() / 1000 - 2 * 24 * 60 * 60;
-  for (const name of abandoned) utimesSync(path.join(folder, name), twoDaysAgo, twoDaysAgo);
-  await draft(sample("undated.jpg"));
-  expect(readdirSync(folder)).toHaveLength(2);
-  for (const name of abandoned) expect(readdirSync(folder)).not.toContain(name);
+test("AC-20: only small copies without metadata may leave the server", async () => {
+  await send(sample("iphone.heic"));
+  await send(sample("rotated.jpg"));
+  await send(sample("undated.jpg"));
+  expect(await reducedPhotos({ db, dataDir }, mine, 2)).toHaveLength(2);
+  for (const copy of await reducedPhotos({ db, dataDir }, mine, 3)) {
+    const { format, width, height, exif, xmp, iptc } = await sharp(copy).metadata();
+    expect(format).toBe("webp");
+    expect(Math.max(width, height)).toBeLessThanOrEqual(1024);
+    expect([exif, xmp, iptc]).toEqual([undefined, undefined, undefined]);
+  }
+  await expect(reducedPhotos({ db, dataDir }, { ...mine, userId: "other" }, 1)).rejects.toEqual(status(404));
 });

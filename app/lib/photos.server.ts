@@ -1,13 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { createWriteStream } from "node:fs";
+import { mkdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Db } from "./db.server.ts";
-import { inspectImage, makePreviews } from "./image.server.ts";
-import { DAY } from "./event.ts";
+import { inspectImage, makePreviews, reduce } from "./image.server.ts";
 import { FORMATS, type Format, isPastDay, MAX_PHOTO_BYTES, type parsePhoto, type Size } from "./photo.ts";
 import { photo, tree } from "./schema.server.ts";
 import { getTree } from "./trees.server.ts";
@@ -105,9 +104,22 @@ export function photoFile(dataDir: string, { id, format }: { id: string; format:
     : path.join(dataDir, "photos", "previews", `${id}-${size}.webp`);
 }
 
+/**
+ * Small copies of the latest photos, without metadata and so without GPS position:
+ * the only ones that may leave the server.
+ */
+export async function reducedPhotos({ db, dataDir }: Store, key: Key, limit: number) {
+  const files = listPhotos(db, key, limit).map(({ id }) => photoFile(dataDir, getPhoto(db, key, id), "ecran"));
+  return Promise.all(files.map((file) => reduce(file, 1024)));
+}
+
 /** Photos cut short when the server stopped. Only for its start: nothing is being received yet. */
-export const clearIncoming = (dataDir: string) =>
-  rm(path.join(dataDir, "photos", "incoming"), { recursive: true, force: true });
+export async function clearIncoming(dataDir: string) {
+  // "drafts" held the photos of trees being added, for the few hours of an earlier version.
+  for (const folder of ["incoming", "drafts"]) {
+    await rm(path.join(dataDir, "photos", folder), { recursive: true, force: true });
+  }
+}
 
 /** Where to write a file until it is known to be a photo. */
 export async function newIncoming(dataDir: string) {
@@ -183,72 +195,6 @@ export async function addPhoto(
   } finally {
     await rm(incoming, { force: true });
   }
-}
-
-/**
- * A photo chosen for a tree that does not exist yet. It waits outside the gallery, and leaves no
- * trace in the database: abandoning the new tree abandons its photo.
- */
-function draftFile(dataDir: string, userId: string, id: string) {
-  return path.join(dataDir, "photos", "drafts", userId, id);
-}
-
-/** Small and without metadata, so without GPS position: the only copy that may leave the server. */
-const reducedFile = (draft: string) => `${draft}.webp`;
-
-export async function receiveDraft(
-  dataDir: string,
-  userId: string,
-  id: string,
-  body: ReadableStream<Uint8Array> | null,
-) {
-  if (!body) throw new Response(null, { status: 400 });
-  const draft = draftFile(dataDir, userId, id);
-  await mkdir(path.dirname(draft), { recursive: true });
-  await clearOldDrafts(path.dirname(draft));
-  const incoming = await newIncoming(dataDir);
-  try {
-    await receive(body, incoming);
-    await inTurn(async () => {
-      const info = await inspectImage(incoming);
-      const previews = info && (await makePreviews(incoming, info, [1024]));
-      if (!previews) throw new Response(null, { status: 415 });
-      await writeFile(reducedFile(draft), previews[0]);
-      await rename(incoming, draft);
-    });
-  } finally {
-    await rm(incoming, { force: true });
-  }
-}
-
-async function clearOldDrafts(folder: string) {
-  for (const name of await readdir(folder)) {
-    const file = path.join(folder, name);
-    const info = await stat(file).catch(() => null);
-    if (info && Date.now() - info.mtimeMs > DAY) await rm(file, { force: true });
-  }
-}
-
-/** Null when the draft does not exist, or no longer does. */
-export const readReducedDraft = (dataDir: string, userId: string, id: string) =>
-  readFile(reducedFile(draftFile(dataDir, userId, id))).catch(() => null);
-
-/** False when the photo is neither waiting nor already in the tree: it must be sent again. */
-export async function canAdoptDraft({ db, dataDir }: Store, { userId, treeId }: Key, id: string) {
-  const waiting = await stat(draftFile(dataDir, userId, id)).catch(() => null);
-  if (waiting) return true;
-  const row = db.select().from(photo).where(eq(photo.id, id)).get();
-  return row?.treeId === treeId;
-}
-
-/** Moves a waiting photo to its tree. Does nothing when an earlier attempt already did. */
-export async function adoptDraft(store: Store, key: Key, id: string, today: string) {
-  const draft = draftFile(store.dataDir, key.userId, id);
-  if (!(await stat(draft).catch(() => null))) return;
-  const body = Readable.toWeb(createReadStream(draft)) as ReadableStream<Uint8Array>;
-  await addPhoto(store, key, id, { body, today });
-  await rm(draft, { force: true });
-  await rm(reducedFile(draft), { force: true });
 }
 
 async function receive(body: ReadableStream<Uint8Array>, to: string) {

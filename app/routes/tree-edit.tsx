@@ -17,7 +17,12 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   const values = readTreeForm(await request.formData());
   const { tree, errors } = parseTree(values, new Date().getFullYear());
   if (!tree) return data({ values, errors }, { status: 422 });
-  updateTree(db, context.get(userContext).id, params.treeId, tree);
+  const userId = context.get(userContext).id;
+  // Only a tree that never had a name can stay without one.
+  if (!tree.name && getTree(db, userId, params.treeId).name) {
+    return data({ values, errors: { name: "required" } }, { status: 422 });
+  }
+  updateTree(db, userId, params.treeId, tree);
   return redirect(`/arbres/${params.treeId}`);
 }
 
@@ -29,7 +34,7 @@ export default function EditTree({ loaderData, actionData, params }: Route.Compo
   const { t } = useTranslation();
   return (
     <TreeForm
-      title={t("tree.editTitle", { name: loaderData.name })}
+      title={t("tree.editTitle", { name: loaderData.name || t("tree.unnamed") })}
       cancelTo={`/arbres/${params.treeId}`}
       values={loaderData.values}
       {...actionData}

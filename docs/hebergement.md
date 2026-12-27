@@ -153,7 +153,7 @@ Pour essayer : [Actions, CI](https://github.com/bacm/nebari/actions/workflows/ci
 
 ## 7. Proposer l'espèce avec OpenAI
 
-Facultatif. Sans cette étape, un arbre s'ajoute avec une photo et un nom, mais Nebari ne propose pas d'espèce.
+Facultatif. Sans cette étape, un arbre s'ajoute avec des photos ou un nom, mais Nebari ne propose pas d'espèce.
 
 1. Crée une clé sur [platform.openai.com](https://platform.openai.com/api-keys). L'API est payante, à l'usage. Fixe aussi une limite de dépense sur ce site.
 2. Dans GitHub, ouvre l'environnement `production` de l'étape 6 et ajoute la clé dans **Environment secrets**, sous le nom `OPENAI_API_KEY`.

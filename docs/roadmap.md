@@ -19,7 +19,7 @@ Les lettres renvoient aux modules du [prompt initial](reference/prompt-initial.m
 ## Répartition par module
 
 ### A — Collections
-- **v0.1 :** fiche, identifiant unique, noms, espèce et cultivar, acquisition, provenance, prix, âge avec incertitude, emplacement, exposition, styles, stades simultanés, recherche, archivage, arbres vendus, offerts ou perdus, nombre d'arbres non limité, ajout par photo ou par nom avec proposition d'espèce ([décision](decisions/0006-especes-openai.md)).
+- **v0.1 :** fiche, identifiant unique, noms, espèce et cultivar, acquisition, provenance, prix, âge avec incertitude, emplacement, exposition, styles, stades simultanés, recherche, archivage, arbres vendus, offerts ou perdus, nombre d'arbres non limité, ajout par photos ou par nom avec proposition d'espèce ([décision](decisions/0006-especes-openai.md)).
 - **v0.2 :** collections personnalisées, tags, filtres, statut sanitaire, années de formation.
 - **v0.3 :** objectifs personnalisés, avec le module G.
 - **v1.0 :** étiquettes QR code et accès à la fiche par QR code.

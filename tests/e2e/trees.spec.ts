@@ -26,15 +26,26 @@ test("AC-03, AC-05: a name is enough to create a tree, and its age is then unkno
   await expect(treeLink(page, name)).toBeVisible();
 });
 
-test("AC-20: without a key for OpenAI, a photo and a name are enough", async ({ page }) => {
+test("AC-20: without a key for OpenAI, photos are enough, and the name comes when I want", async ({ page }) => {
   await page.getByRole("link", { name: fr.trees.add }).click();
-  await expect(page.getByText(fr.newTree.proposes)).toBeHidden();
-  await page.getByLabel(fr.newTree.choosePhoto).setInputFiles("tests/photos/rotated.jpg");
-  const name = unique("Photo");
-  await input(page, fr.newTree.name).fill(name);
-  await page.getByRole("button", { name: fr.newTree.add }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  await expect(page.getByText(fr.newTree.privacy)).toBeHidden();
+  await page.getByLabel(fr.newTree.choose).setInputFiles("tests/photos/rotated.jpg");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(fr.tree.unnamed);
   await expect(page.getByRole("list", { name: fr.photo.heading }).getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: fr.identify.ask })).toBeHidden();
+
+  // Every part can be completed before the name.
+  await openPart(page, "notes");
+  await input(page, fields.notes).fill("Reçu ce matin");
+  await save(page);
+  await expect(part(page, "notes")).toContainText("Reçu ce matin");
+
+  await page.reload();
+  const name = unique("Photo");
+  await input(page, fr.identify.nameIt).fill(name);
+  await input(page, fr.identify.nameIt).press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+  await expect(page.getByText(fr.identify.nameIt)).toBeHidden();
 });
 
 test("AC-04, AC-05, AC-06, AC-21: every part is completed alone, shown, and found again when editing", async ({
@@ -115,15 +126,19 @@ test("AC-04, AC-21: a mistake keeps what was typed and moves to the field to cor
 
   // The whole form behaves the same way.
   await page.getByRole("link", { name: fr.tree.edit }).click();
-  await input(page, fields.name).fill("   ");
+  await input(page, fields.price).fill("cher");
   await input(page, fields.species).fill("Pin sylvestre");
   await page.getByText(stage.cutting, { exact: true }).click();
   await save(page);
   await expect(page.getByRole("alert")).toHaveText(fr.form.fixErrors);
-  await expect(input(page, fields.name)).toBeFocused();
-  await expect(input(page, fields.name)).toHaveAccessibleDescription(`${fr.tree.hints.name} ${fr.tree.errors.required}`);
+  await expect(input(page, fields.price)).toBeFocused();
+  await expect(input(page, fields.price)).toHaveAccessibleDescription(fr.tree.errors.invalidPrice);
   await expect(input(page, fields.species)).toHaveValue("Pin sylvestre");
   await expect(input(page, stage.cutting)).toBeChecked();
+  await input(page, fields.price).fill("50");
+  await input(page, fields.name).fill("   ");
+  await save(page);
+  await expect(input(page, fields.name)).toHaveAccessibleDescription(fr.tree.errors.required);
   await input(page, fields.name).fill(name);
   await save(page);
   await expect(part(page, "species")).toContainText("Pin sylvestre");

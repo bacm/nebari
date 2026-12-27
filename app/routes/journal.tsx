@@ -33,7 +33,8 @@ export function loader({ request, params, context }: Route.LoaderArgs) {
 export default function Journal({ loaderData, params }: Route.ComponentProps) {
   const { t } = useTranslation();
   const submit = useSubmit();
-  const { name, acquired, type, limit, events, hasMore } = loaderData;
+  const { acquired, type, limit, events, hasMore } = loaderData;
+  const name = loaderData.name || t("tree.unnamed");
   const title = t("journal.title", { name });
   const older = new URLSearchParams({ ...(type && { type }), n: String(limit + PAGE) });
 

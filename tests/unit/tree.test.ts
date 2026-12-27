@@ -7,9 +7,10 @@ const parse = (fields: Record<string, string>) => {
   return parseTree(readTreeForm(form), 2026);
 };
 
-test("AC-03: a name is enough, and only the name is required", () => {
+test("AC-03: a name is enough, and can wait for a tree added with photos", () => {
   expect(parse({ name: " Vieux pin " }).tree).toMatchObject({ name: "Vieux pin", species: null, stages: [] });
-  expect(parse({ name: "  " }).errors).toEqual({ name: "required" });
+  expect(parse({ name: "  " }).tree).toMatchObject({ name: "", ageKind: "unknown" });
+  expect(parse({ name: "a".repeat(101) }).errors).toEqual({ name: "tooLong" });
 });
 
 test("AC-04: reads prices as they are typed in French", () => {

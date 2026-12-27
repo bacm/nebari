@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { proposeSpecies } from "~/lib/species.server";
 
 const settings = { apiKey: "sk-test", baseUrl: "https://openai.example/v1" };
-const ask = () => proposeSpecies(settings, { photo: null, name: "Pin" });
+const ask = () => proposeSpecies(settings, { photos: [], name: "Pin" });
 
 const reply = (content: object[], status = "completed") =>
   vi.stubGlobal(

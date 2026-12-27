@@ -88,6 +88,7 @@ beforeEach(async () => {
   root = mkdtempSync(path.join(tmpdir(), "nebari-"));
   opened = [];
   source = install(["me", "other"]);
+  addTree(source, "me", { name: "" }); // Added with photos, not named yet.
   const full = addTree(source, "me", {
     name: "Érable « du balcon »",
     species: "Érable du Japon",
@@ -125,7 +126,7 @@ afterEach(() => {
 test("AC-18: the archive holds the data as JSON and the original photos, of this account only", async () => {
   const files = await read(await exportTo("export.zip"));
   const { trees, events, photos } = JSON.parse(files.get("nebari.json")!.toString("utf8"));
-  expect(trees.map((row: { name: string }) => row.name)).toEqual(["Érable « du balcon »", "Pin"]);
+  expect(trees.map((row: { name: string }) => row.name)).toEqual(["", "Érable « du balcon »", "Pin"]);
   expect(events).toHaveLength(EVENT_TYPES.length);
   expect(files.get("nebari.json")!.toString("utf8")).not.toContain("Secret");
 
@@ -138,7 +139,7 @@ test("AC-18: the archive holds the data as JSON and the original photos, of this
   ]);
   expect(files.get(`photos/2024-05-12-${old}.heic`)).toEqual(readFileSync("tests/photos/iphone.heic"));
   expect(measureArchive(source.db, "me")).toEqual({
-    trees: 2,
+    trees: 3,
     events: EVENT_TYPES.length,
     photos: 2,
     bytes: photos[0].bytes + photos[1].bytes,

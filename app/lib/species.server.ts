@@ -6,7 +6,7 @@ const MODEL = "gpt-6.1-terra";
 const TIMEOUT = 30_000;
 const MAX_PROPOSALS = 3;
 
-const INSTRUCTIONS = `You help the owner of a bonsai fill in its record. From the photo, the name given to the tree, or both, propose the species it may be, most likely first, ${MAX_PROPOSALS} at most.
+const INSTRUCTIONS = `You help the owner of a bonsai fill in its record. From photos of this one tree, the name given to it, or both, propose the species it may be, most likely first, ${MAX_PROPOSALS} at most.
 - "commonName": the usual French common name, with a capital first letter.
 - "scientificName": the accepted botanical name, genus and species, without author or cultivar.
 - "certainty": "likely" only when the visible features or the name clearly point to this species, otherwise "possible".
@@ -49,16 +49,18 @@ const response = z.object({
   ),
 });
 
-/** `photo` must be the reduced copy, never the original: it may contain a GPS position. */
+/** `photos` must be reduced copies, never originals: those may contain a GPS position. */
 export async function proposeSpecies(
   { apiKey, baseUrl }: { apiKey: string; baseUrl: string },
-  { photo, name }: { photo: Buffer | null; name: string },
+  { photos, name }: { photos: Buffer[]; name: string },
 ): Promise<SpeciesProposal[]> {
   const content = [
     { type: "input_text", text: name ? `Name of the tree: ${JSON.stringify(name)}` : "The tree has no name yet." },
-    ...(photo
-      ? [{ type: "input_image", image_url: `data:image/webp;base64,${photo.toString("base64")}`, detail: "auto" }]
-      : []),
+    ...photos.map((photo) => ({
+      type: "input_image",
+      image_url: `data:image/webp;base64,${photo.toString("base64")}`,
+      detail: "auto",
+    })),
   ];
   const result = await fetch(`${baseUrl}/responses`, {
     method: "POST",

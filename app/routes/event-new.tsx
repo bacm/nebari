@@ -32,7 +32,7 @@ export default function NewEvent({ loaderData, actionData, params }: Route.Compo
   const { t } = useTranslation();
   return (
     <EventForm
-      title={t("event.new", { name: loaderData.name })}
+      title={t("event.new", { name: loaderData.name || t("tree.unnamed") })}
       treeId={params.treeId}
       cancelTo={`/arbres/${params.treeId}`}
       draftId={loaderData.draftId}

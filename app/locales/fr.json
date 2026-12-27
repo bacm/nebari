@@ -53,7 +53,6 @@
       "notes": "Notes"
     },
     "hints": {
-      "name": "Le seul champ obligatoire.",
       "species": "Le nom courant, par exemple « olivier ».",
       "stages": "Plusieurs choix possibles."
     },
@@ -120,7 +119,8 @@
       "hint": "À compléter quand vous voulez.",
       "toward": "Vers {{style}}",
       "close": "Fermer"
-    }
+    },
+    "unnamed": "Arbre sans nom"
   },
   "form": {
     "save": "Enregistrer",
@@ -263,39 +263,39 @@
     "download": "Télécharger l’archive"
   },
   "newTree": {
-    "choosePhoto": "Prendre ou choisir une photo",
-    "proposes": "Nebari propose l’espèce, vous confirmez. Le nom ou une copie réduite de la photo, sans position GPS, est envoyé à OpenAI.",
-    "or": "ou",
+    "take": "Prendre une photo",
+    "choose": "Choisir des photos",
+    "several": "Une ou plusieurs, du même arbre.",
+    "or": "ou sans photo",
     "name": "Son nom",
     "example": "Érable du balcon",
-    "continue": "Continuer",
     "add": "Ajouter l’arbre",
-    "adding": "Ajout…",
-    "restart": "Revenir au départ",
-    "photo": "Photo choisie",
-    "sending": "Envoi de la photo…",
-    "withoutPhoto": "Continuer sans la photo",
-    "readingPhoto": "Je regarde la photo…",
-    "readingName": "Je cherche l’espèce…",
-    "wait": "Quelques secondes.",
-    "skip": "Continuer sans attendre",
+    "adding": "Ajout de l’arbre…",
+    "retry": "Réessayer",
+    "privacy": "Pour proposer l’espèce, Nebari envoie à OpenAI le nom et une copie réduite des photos, sans position GPS.",
+    "signedOut": "Pas enregistré : votre session a expiré. Reconnectez-vous dans un autre onglet, puis réessayez."
+  },
+  "identify": {
+    "nameIt": "Comment l’appelez-vous ?",
     "confirm": "Est-ce le bon arbre ?",
+    "species": "Son espèce",
+    "own": "Un autre nom",
+    "save": "OK",
+    "reading": "Je cherche l’espèce…",
+    "tap": "Touchez la bonne réponse.",
     "from": {
-      "photo": "Proposé par OpenAI d’après la photo. Il peut se tromper.",
+      "photos": "Proposé par OpenAI d’après les photos. Il peut se tromper.",
       "name": "Proposé par OpenAI d’après le nom. Il peut se tromper.",
-      "both": "Proposé par OpenAI d’après la photo et le nom. Il peut se tromper."
+      "both": "Proposé par OpenAI d’après les photos et le nom. Il peut se tromper."
     },
-    "leave": "Cet arbre n’est pas encore ajouté et sa photo sera perdue. Continuer quand même ?",
-    "species": "Espèce proposée",
     "certainty": {
       "likely": "Probable",
       "possible": "Possible"
     },
-    "unknown": "Je ne sais pas",
-    "later": "À compléter plus tard",
-    "nothing": "Pas d’espèce proposée",
-    "failed": "OpenAI n’a pas répondu",
-    "nameIt": "Donnez-lui un nom",
-    "speciesLater": "L’espèce se complète plus tard, sur sa fiche."
+    "nothing": "OpenAI n’a pas reconnu l’espèce. Une autre photo peut aider.",
+    "failed": "OpenAI n’a pas répondu.",
+    "ask": "Proposer l’espèce",
+    "again": "Réessayer",
+    "later": "Je ne sais pas"
   }
 }

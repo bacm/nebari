@@ -1,13 +1,15 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { data, Form, Link, useFetcher, useNavigation } from "react-router";
+import { data, Form, Link, useFetcher, useNavigation, useSearchParams } from "react-router";
 import { z } from "zod";
 import { EventList } from "~/components/event-list";
 import { Icon } from "~/components/icon";
+import { Identify } from "~/components/identify";
 import { PhotoGrid } from "~/components/photo-grid";
 import { PhotoButton, PhotoUploadStatus, useGallery } from "~/components/photo-upload";
 import { TreeSheet } from "~/components/tree-sheet";
 import { field, iconButton, pageTitle, primaryButton, sectionTitle, textLink } from "~/components/ui";
+import { takeArriving } from "~/lib/arriving";
 import { newDraftId, readDraftId } from "~/lib/draft.server";
 import { clockTime, parseEvent } from "~/lib/event";
 import { createEvent, listEvents } from "~/lib/events.server";
@@ -15,7 +17,7 @@ import { LANGUAGE } from "~/lib/i18n";
 import { keepFormOnFailure } from "~/lib/keep-form";
 import { photoUrl } from "~/lib/photo";
 import { listPhotos } from "~/lib/photos.server";
-import { db } from "~/lib/services.server";
+import { db, openai } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
 import { longDate, PART_NAMES, PARTS, parseTree, readTreeForm, STATUSES, treeValues } from "~/lib/tree";
 import { getTree, updateTree } from "~/lib/trees.server";
@@ -32,6 +34,7 @@ export function loader({ params, context }: Route.LoaderArgs) {
   // Formatted here so that the server and the phone never disagree.
   return {
     ...tree,
+    canPropose: openai !== null,
     values: treeValues(row, year),
     draftId: newDraftId(),
     journal: listEvents(db, { userId, treeId: params.treeId }, { limit: 5 }),
@@ -58,6 +61,19 @@ export async function action({ request, params, context }: Route.ActionArgs) {
     if (!event) throw new Response(null, { status: 400 });
     createEvent(db, { userId, treeId: params.treeId }, readDraftId(form), event);
     return { watered: true };
+  }
+
+  if (form.get("intent") === "identify") {
+    // A species also names a tree that has no name yet.
+    const year = new Date().getFullYear();
+    const values = treeValues(getTree(db, userId, params.treeId), year);
+    const sent = readTreeForm(form);
+    if (sent.species) Object.assign(values, { species: sent.species, scientificName: sent.scientificName });
+    values.name ||= sent.name.trim() || sent.species;
+    const { tree } = parseTree(values, year);
+    if (!tree) throw new Response(null, { status: 400 });
+    updateTree(db, userId, params.treeId, tree);
+    return { identified: true };
   }
 
   if (form.has("part")) {
@@ -95,7 +111,10 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
   // Before the page is ready, the time of the phone cannot be read.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+  const justAdded = useSearchParams()[0].has("nouveau");
   const cover = photos.at(0);
+  const arriving = useArrivingPhotos(tree.id, upload.choose);
+  const name = tree.name || t("tree.unnamed");
   const result = busy ? undefined : actionData;
   const known = (...texts: ReactNode[]) => texts.filter(Boolean);
   const sheet = (
@@ -121,19 +140,20 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
 
   return (
     <>
-      <title>{`${tree.name} · ${t("app.name")}`}</title>
+      <title>{`${name} · ${t("app.name")}`}</title>
       <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14">
-        {cover && (
+        {(cover || arriving.preview) && (
           <img
-            src={photoUrl(tree.id, cover.id, "ecran")}
+            src={cover ? photoUrl(tree.id, cover.id, "ecran") : arriving.preview}
             alt=""
-            className="-mx-5 mb-6 aspect-square w-[calc(100%+2.5rem)] max-w-none bg-surface object-cover sm:mx-0 sm:w-full sm:rounded"
+            // Lower for a new tree: what Nebari proposes must be seen without scrolling.
+            className={`-mx-5 mb-6 ${justAdded ? "aspect-4/3 lg:aspect-square" : "aspect-square"} w-[calc(100%+2.5rem)] max-w-none bg-surface object-cover sm:mx-0 sm:w-full sm:rounded`}
           />
         )}
 
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <div className="flex items-start justify-between gap-4">
-            <h1 className={`${pageTitle} min-w-0`}>{tree.name}</h1>
+            <h1 className={`${pageTitle} min-w-0`}>{name}</h1>
             <Link to="modifier" className={iconButton}>
               <Icon name="edit" />
               <span className="sr-only">{t("tree.edit")}</span>
@@ -143,6 +163,8 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
           {tree.species && tree.species !== tree.name && (
             <p className="mt-1.5 text-lg text-muted wrap-anywhere">{tree.species}</p>
           )}
+
+          <Identify tree={tree} photoIds={photos.map(({ id }) => id)} sending={!arriving.sent || upload.sending} justAdded={justAdded} />
 
           <div className="mt-5 flex gap-2.5">
             <Form
@@ -249,4 +271,21 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
       </div>
     </>
   );
+}
+
+/** Sends the photos chosen for a new tree, and shows the first one without waiting. */
+function useArrivingPhotos(treeId: string, choose: (files: File[]) => void) {
+  const [state, setState] = useState<{ sent: boolean; preview?: string }>({ sent: false });
+  useEffect(() => {
+    const files = takeArriving(treeId);
+    if (files.length === 0) {
+      setState((current) => ({ ...current, sent: true }));
+      return;
+    }
+    choose(files);
+    const preview = URL.createObjectURL(files[0]);
+    setState({ sent: true, preview });
+    return () => URL.revokeObjectURL(preview);
+  }, [treeId]);
+  return state;
 }

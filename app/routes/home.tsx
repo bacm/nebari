@@ -99,7 +99,7 @@ export default function Home({ loaderData: { past, query, trees } }: Route.Compo
                   loading="lazy"
                   className="aspect-4/5 w-full rounded bg-surface object-cover"
                 />
-                <span className="mt-2.5 block text-lg leading-tight font-semibold wrap-anywhere">{tree.name}</span>
+                <span className="mt-2.5 block text-lg leading-tight font-semibold wrap-anywhere">{tree.name || t("tree.unnamed")}</span>
                 <span className="mt-0.5 block text-sm text-muted wrap-anywhere">
                   {[past && t(`tree.status.${tree.status}`), tree.detail].filter(Boolean).join(" · ")}
                 </span>

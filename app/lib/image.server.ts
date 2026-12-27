@@ -56,6 +56,10 @@ export async function makePreviews(file: string, info: ImageInfo, sides: number[
   return previews;
 }
 
+/** A smaller copy of a preview. sharp never copies metadata unless asked. */
+export const reduce = (preview: string, side: number) =>
+  sharp(preview).resize(side, side, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
+
 async function decodeHeic(file: string, icc: Buffer | undefined) {
   type Pixels = { width: number; height: number; data: Uint8ClampedArray };
   const pixels = await new Promise<Pixels | null>(
