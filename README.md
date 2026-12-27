@@ -17,7 +17,7 @@ npm run dev                     # http://localhost:5173
 
 ## Installer
 
-Le guide [Héberger Nebari sur un VPS](docs/hebergement.md) explique l'installation avec Docker et HTTPS, les mises à jour et le mot de passe oublié.
+Le guide [Héberger Nebari sur un VPS](docs/hebergement.md) explique l'installation avec Docker, derrière un Caddy existant ou non, et le déploiement automatique.
 
 Pour utiliser un autre proxy que Caddy, il doit conserver l'en-tête `Host` et transmettre `X-Forwarded-Proto` et `X-Forwarded-For` depuis la même machine ou un réseau privé.
 
