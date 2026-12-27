@@ -1,0 +1,15 @@
+services:
+  nebari:
+    build: .
+    restart: unless-stopped
+    environment:
+      NEBARI_URL: ${NEBARI_URL:?Indiquez NEBARI_URL dans .env}
+      NEBARI_SECRET: ${NEBARI_SECRET:?Indiquez NEBARI_SECRET dans .env}
+    # Only reachable from this machine: an HTTPS proxy must sit in front.
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - nebari-data:/data
+
+volumes:
+  nebari-data:
