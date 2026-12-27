@@ -8,7 +8,7 @@ Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de
 | :- | :- | :- | :- |
 | 0. Cadrage | Vision, feuille de route, spec, stack | Terminé | |
 | 1. Socle | AC-01, AC-02 | En validation | [1](https://github.com/bacm/nebari/pull/1) |
-| 2. Arbres | AC-03 à AC-08 | À faire | |
+| 2. Arbres | AC-03 à AC-08 | En validation | [2](https://github.com/bacm/nebari/pull/2) |
 | 3. Journal | AC-09 à AC-13 | À faire | |
 | 4. Photos | AC-14 à AC-17 | À faire | |
 | 5. Données et mise en service | AC-18, AC-19 | À faire | |
@@ -22,6 +22,7 @@ Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de
 ## À essayer sur un vrai iPhone
 Ces essais demandent une installation accessible en HTTPS.
 - AC-02 : ajouter Nebari à l'écran d'accueil, l'ouvrir en plein écran, vérifier que la connexion tient après fermeture.
+- Étape 2 : créer un arbre, puis vérifier le choix de la date, la virgule dans le prix et la barre « Enregistrer » quand le clavier est ouvert.
 - Avant l'étape 4 : envoyer une photo de l'appareil et une de la photothèque, puis vérifier le format reçu et la date.
 
 ## Versions livrées

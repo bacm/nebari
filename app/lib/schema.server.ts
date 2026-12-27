@@ -1,4 +1,5 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { AGE_KINDS, EXPOSURES, STATUSES, type Stage } from "./tree.ts";
 
 // Tables required by Better Auth. Property names must match its field names.
 
@@ -63,4 +64,34 @@ export const verification = sqliteTable(
     ...timestamps,
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
+
+export const tree = sqliteTable(
+  "tree",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "restrict" }),
+    name: text("name").notNull(),
+    species: text("species"),
+    scientificName: text("scientific_name"),
+    cultivar: text("cultivar"),
+    /** YYYY-MM-DD */
+    acquiredOn: text("acquired_on"),
+    origin: text("origin"),
+    /** In euro cents */
+    priceCents: integer("price_cents"),
+    location: text("location"),
+    exposure: text("exposure", { enum: EXPOSURES }),
+    ageKind: text("age_kind", { enum: AGE_KINDS }).notNull(),
+    birthYear: integer("birth_year"),
+    currentStyle: text("current_style"),
+    targetStyle: text("target_style"),
+    stages: text("stages", { mode: "json" }).$type<Stage[]>().notNull(),
+    notes: text("notes"),
+    status: text("status", { enum: STATUSES }).notNull().default("current"),
+    ...timestamps,
+  },
+  (table) => [index("tree_user_id_idx").on(table.userId)],
 );
