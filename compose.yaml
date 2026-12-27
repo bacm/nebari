@@ -5,11 +5,28 @@ services:
     environment:
       NEBARI_URL: ${NEBARI_URL:?Indiquez NEBARI_URL dans .env}
       NEBARI_SECRET: ${NEBARI_SECRET:?Indiquez NEBARI_SECRET dans .env}
-    # Only reachable from this machine: an HTTPS proxy must sit in front.
-    ports:
-      - "127.0.0.1:3000:3000"
     volumes:
       - nebari-data:/data
 
+  # The only way in. Gets and renews the HTTPS certificate by itself.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      nebari:
+        condition: service_healthy
+    environment:
+      NEBARI_URL: ${NEBARI_URL}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
 volumes:
   nebari-data:
+  caddy-data:
+  caddy-config:
