@@ -33,7 +33,7 @@ export default function Data({ loaderData: { trees, events, photos, size } }: Ro
         <p id="gps" className="mt-4 border-l-4 border-danger pl-4">
           {t("data.gps")}
         </p>
-        <a href="/donnees/export" download aria-describedby="gps" className={`${primaryButton} mt-6`}>
+        <a href="/donnees/export" aria-describedby="gps" className={`${primaryButton} mt-6`}>
           {t("data.download")}
         </a>
       </section>

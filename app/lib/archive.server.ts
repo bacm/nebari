@@ -152,13 +152,18 @@ export async function createArchive({ db, dataDir }: { db: Db; dataDir: string }
   zip.addBuffer(Buffer.from(JSON.stringify(content, null, 2)), DATA_FILE, options);
   for (const row of account.photos) {
     zip.addReadStreamLazy(archivedPhoto(row), { ...options, mtime: row.createdAt, size: row.bytes }, (send) => {
+      // Without this, an abandoned download would still read every photo.
+      if (stream.destroyed) return;
       current = createReadStream(photoFile(dataDir, row, "original"));
+      current.on("error", (error) => stream.destroy(error));
       send(null, current);
     });
   }
   const size = await new Promise<number>((resolve) => {
+    // From about 575 photos, yazl 3.3.1 announces 76 bytes too many unless it is told to use ZIP64.
+    const forceZip64Format = account.photos.length > 500;
     // The types forget that the size is given to this function.
-    zip.end(undefined, resolve as () => void);
+    zip.end({ forceZip64Format, comment: "" }, resolve as () => void);
   });
   return { stream, size };
 }

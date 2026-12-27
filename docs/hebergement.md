@@ -178,14 +178,19 @@ Passe sur l'utilisateur avec `sudo -iu nebari`, puis `cd nebari` :
 
 **Sauvegarder :** dans Nebari, ouvre **Mes données**, puis **Télécharger l'archive**. Fais-le régulièrement et garde le fichier ailleurs que sur le serveur. Rien n'est envoyé automatiquement. L'archive n'est pas chiffrée, et les photos originales peuvent contenir leur position GPS.
 
-**Restaurer :** il faut une installation vide, avec un compte et aucun arbre (étapes 1 à 5). Copie l'archive dans le dossier `nebari` du serveur, puis, avec l'utilisateur `nebari` et dans ce dossier :
+**Restaurer :** il faut une installation vide, avec un compte et aucun arbre (étapes 1 à 5).
+
+1. Depuis ton ordinateur, copie l'archive sur le serveur : `scp nebari-2026-12-27.zip moi@serveur:/tmp/archive.zip`
+2. Sur le serveur, rends-la lisible : `chmod 644 /tmp/archive.zip`
+3. Avec l'utilisateur `nebari`, dans le dossier `nebari` :
 
 ```sh
-archive=nebari-2026-12-27.zip
-chmod 644 "$archive"
-docker compose run --rm -v "$PWD/$archive:/tmp/archive.zip:ro" nebari npm run restore -- /tmp/archive.zip
-rm "$archive"
+docker compose run --rm -v /tmp/archive.zip:/tmp/archive.zip:ro nebari npm run restore -- /tmp/archive.zip
 ```
+
+4. Quand « Restauration terminée » s'affiche, supprime `/tmp/archive.zip`.
+
+Garde le fichier ZIP tel quel. Sur Mac, Safari peut le décompresser au téléchargement : dans ce cas, télécharge-le avec un autre navigateur ou depuis l'iPhone.
 
 La commande vérifie chaque photo avant d'enregistrer quoi que ce soit. Si elle échoue, rien n'est restauré et tu peux recommencer. L'archive ne contient ni le compte ni le mot de passe.
 

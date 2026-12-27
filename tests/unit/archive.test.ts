@@ -146,6 +146,18 @@ test("AC-18: the archive holds the data as JSON and the original photos, of this
   expect(measureArchive(install().db, "me")).toEqual({ trees: 0, events: 0, photos: 0, bytes: 0 });
 });
 
+test("AC-18: the size announced is right with hundreds of photos", async () => {
+  // Same file for all: only their number matters. exportTo compares the size.
+  const [{ id: _, ...row }] = source.db.select().from(photo).all();
+  const original = readFileSync(photoFile(source.dataDir, { ...row, id: _ }, "original"));
+  for (let i = 0; i < 700; i++) {
+    const copy = { ...row, id: randomUUID(), eventId: null };
+    source.db.insert(photo).values(copy).run();
+    writeFileSync(photoFile(source.dataDir, copy, "original"), original);
+  }
+  expect(await read(await exportTo("export.zip"))).toHaveProperty("size", 703);
+});
+
 test("AC-18: a missing original fails before the download starts", async () => {
   const [lost] = source.db.select().from(photo).all();
   rmSync(photoFile(source.dataDir, lost, "original"));
@@ -181,6 +193,15 @@ test("AC-19: a restoration never mixes with existing trees, and needs the accoun
   expect(rows(used).trees).toHaveLength(1);
 });
 
+test("AC-19: two restorations at once do not harm each other", async () => {
+  const file = await exportTo("export.zip");
+  const target = install();
+  const [first, second] = await Promise.allSettled([restoreArchive(target, file), restoreArchive(target, file)]);
+  expect(first.status).toBe("fulfilled");
+  expect(second).toMatchObject({ reason: { message: "Une autre restauration est en cours." } });
+  for (const row of rows(target).photos) expect(existsSync(photoFile(target.dataDir, row, "original"))).toBe(true);
+});
+
 test("AC-19: a damaged archive restores nothing", async () => {
   const file = await exportTo("export.zip");
   const photoName = (files: Map<string, Buffer>) => [...files.keys()].findLast((name) => name.endsWith(".jpg"))!;
@@ -198,7 +219,14 @@ test("AC-19: a damaged archive restores nothing", async () => {
   bytes[at] ^= 0xff;
   writeFileSync(flipped, bytes);
 
+  // A price that changes is still valid JSON.
+  const price = path.join(root, "price.zip");
+  const other = readFileSync(file);
+  other.write("9", other.indexOf('"priceCents": 4550') + '"priceCents": '.length);
+  writeFileSync(price, other);
+
   const cases: [string, string][] = [
+    [price, "illisible"],
     [cut, "pas une archive ZIP complète"],
     [flipped, "Photo abîmée"],
     [await alter(file, (files) => files.delete("nebari.json")), "ne vient pas de Nebari"],

@@ -1,8 +1,10 @@
 import { createWriteStream } from "node:fs";
 import { rm } from "node:fs/promises";
 import { buffer } from "node:stream/consumers";
+import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import { crc32 } from "node:zlib";
+import Database from "better-sqlite3";
 import yauzl, { type Entry, type ZipFile } from "yauzl";
 import { archivedPhoto, archiveSchema, DATA_FILE } from "./archive.server.ts";
 import type { Db } from "./db.server.ts";
@@ -21,6 +23,31 @@ export async function restoreArchive(
   { db, dataDir }: { db: Db; dataDir: string },
   file: string,
   onPhoto: (done: number, total: number) => void = () => {},
+) {
+  const unlock = lock(dataDir);
+  try {
+    return await restore({ db, dataDir }, file, onPhoto);
+  } finally {
+    unlock();
+  }
+}
+
+/** Two restorations at once would write, then clean up, the same files. SQLite frees the lock if this process dies. */
+function lock(dataDir: string) {
+  const guard = new Database(path.join(dataDir, "restore.lock"), { timeout: 0 });
+  try {
+    guard.exec("BEGIN EXCLUSIVE");
+  } catch {
+    guard.close();
+    throw new RestoreError("Une autre restauration est en cours.");
+  }
+  return () => guard.close();
+}
+
+async function restore(
+  { db, dataDir }: { db: Db; dataDir: string },
+  file: string,
+  onPhoto: (done: number, total: number) => void,
 ) {
   const userId = findEmptyAccount(db);
   const zip = await yauzl.openPromise(file, { autoClose: false }).catch(() => {
@@ -78,7 +105,9 @@ async function readData(zip: ZipFile, entry: Entry | undefined) {
   if (!entry) throw new RestoreError("Cette archive ne vient pas de Nebari.");
   let json: unknown;
   try {
-    json = JSON.parse((await buffer(await zip.openReadStreamPromise(entry))).toString("utf8"));
+    const content = await buffer(await zip.openReadStreamPromise(entry));
+    if (crc32(content) !== entry.crc32) throw new Error("Damaged");
+    json = JSON.parse(content.toString("utf8"));
   } catch {
     throw new RestoreError(`${DATA_FILE} est illisible.`);
   }
