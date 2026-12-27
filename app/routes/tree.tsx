@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Form, Link, useFetcher, useNavigation } from "react-router";
+import { Form, Link, useFetcher, useNavigation, useRevalidator } from "react-router";
 import { z } from "zod";
 import { EventList } from "~/components/event-list";
+import { PhotoGrid } from "~/components/photo-grid";
+import { PhotoUpload, usePhotoUpload } from "~/components/photo-upload";
 import { field, primaryButton, textLink } from "~/components/ui";
 import { newDraftId, readDraftId } from "~/lib/draft.server";
 import { clockTime, parseEvent } from "~/lib/event";
 import { createEvent, listEvents } from "~/lib/events.server";
 import { LANGUAGE } from "~/lib/i18n";
 import { keepFormOnFailure } from "~/lib/keep-form";
+import { listPhotos } from "~/lib/photos.server";
 import { db } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
 import { STATUSES } from "~/lib/tree";
@@ -23,6 +26,7 @@ export function loader({ params, context }: Route.LoaderArgs) {
     ...tree,
     draftId: newDraftId(),
     journal: listEvents(db, { userId, treeId: params.treeId }, { limit: 5 }),
+    photos: listPhotos(db, { userId, treeId: params.treeId }, 4),
     age: birthYear === null ? null : new Date().getFullYear() - birthYear,
     price:
       priceCents === null
@@ -64,6 +68,8 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
   const { t } = useTranslation();
   const busy = useNavigation().state !== "idle";
   const status = useFetcher<typeof action>();
+  const { revalidate } = useRevalidator();
+  const upload = usePhotoUpload(tree.id, () => void revalidate());
   const occurredAt = useRef<HTMLInputElement>(null);
   // Before the page is ready, the time of the phone cannot be read.
   const [ready, setReady] = useState(false);
@@ -142,6 +148,21 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
               {t("journal.whole")}
             </Link>
           </>
+        )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="font-serif text-xl text-moss">{t("photo.heading")}</h2>
+        <PhotoUpload upload={upload} />
+        {tree.photos.length === 0 ? (
+          <p className="text-muted">{t("photo.empty")}</p>
+        ) : (
+          <div className="mt-2">
+            <PhotoGrid treeId={tree.id} photos={tree.photos} />
+            <Link to="photos" className={`${textLink} mt-2`}>
+              {t("photo.whole")}
+            </Link>
+          </div>
         )}
       </section>
 

@@ -16,7 +16,7 @@ export type FormProps<Values> = {
 
 /** Labels, hints and errors of a form. Texts come from `<scope>.fields`, `.hints` and `.errors`. */
 export function useFields<Values extends object>(
-  scope: "tree" | "event",
+  scope: "tree" | "event" | "photo",
   { values, errors, hints }: Pick<FormProps<Values>, "values" | "errors"> & { hints: (keyof Values)[] },
 ) {
   const { t } = useTranslation();
@@ -73,7 +73,16 @@ export function useFields<Values extends object>(
   return { form, input, row, heading };
 }
 
-export function SaveBar({ cancelTo, notSaved }: { cancelTo: string; notSaved?: boolean }) {
+export function SaveBar({
+  cancelTo,
+  notSaved,
+  waitFor,
+}: {
+  cancelTo: string;
+  notSaved?: boolean;
+  /** What must end before saving, shown on the button. */
+  waitFor?: string | false;
+}) {
   const { t } = useTranslation();
   const saving = useNavigation().state !== "idle";
   return (
@@ -84,8 +93,8 @@ export function SaveBar({ cancelTo, notSaved }: { cancelTo: string; notSaved?: b
         </p>
       )}
       <div className="flex items-center gap-6">
-        <button type="submit" disabled={saving} className={primaryButton}>
-          {saving ? t("form.saving") : t("form.save")}
+        <button type="submit" disabled={saving || !!waitFor} className={primaryButton}>
+          {saving ? t("form.saving") : waitFor || t("form.save")}
         </button>
         <Link to={cancelTo} className={textLink}>
           {t("form.cancel")}

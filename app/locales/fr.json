@@ -187,6 +187,53 @@
       "invalidDate": "Indiquez une date et une heure valides.",
       "future": "Cette date est dans le futur.",
       "tooLong": "Ce texte est trop long."
+    },
+    "remove": "Retirer",
+    "removePhoto": "Retirer la photo {{number}} de l’événement"
+  },
+  "photo": {
+    "heading": "Photos",
+    "title": "Photos · {{name}}",
+    "one": "Photo",
+    "number": "Photo {{number}}",
+    "add": "Ajouter des photos",
+    "empty": "Aucune photo pour l’instant.",
+    "whole": "Toutes les photos",
+    "back": "Revenir aux photos",
+    "event": "Voir l’événement",
+    "original": "Télécharger l’original ({{size}} Mo)",
+    "checkDate": "Date à vérifier",
+    "noView": "Non précisée",
+    "sending": "Envoi de la photo {{current}} sur {{total}}…",
+    "wait": "Envoi des photos…",
+    "retry": "Réessayer l’envoi",
+    "problem": {
+      "failed": "{{name}} n’a pas été envoyée : le serveur ne répond pas.",
+      "signedOut": "{{name}} n’a pas été envoyée : reconnectez-vous dans un autre onglet, puis réessayez.",
+      "tooLarge": "{{name}} dépasse 50 Mo.",
+      "unsupported": "{{name}} n’est pas une photo lisible. Formats acceptés : HEIC, JPEG, PNG et WebP."
+    },
+    "fields": {
+      "takenOn": "Date de prise de vue",
+      "view": "Vue"
+    },
+    "hints": {
+      "takenOn": "La photo ne contenait pas de date : c’est celle de l’envoi. Corrigez-la si besoin."
+    },
+    "view": {
+      "front": "Face",
+      "back": "Arrière",
+      "left": "Gauche",
+      "right": "Droite",
+      "top": "Dessus",
+      "nebari": "Nebari",
+      "trunk": "Tronc",
+      "detail": "Détail"
+    },
+    "errors": {
+      "invalidDate": "Indiquez une date valide.",
+      "future": "Cette date est dans le futur.",
+      "invalidView": "Choisissez une vue de la liste."
     }
   }
 }

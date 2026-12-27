@@ -1,0 +1,191 @@
+import { randomUUID } from "node:crypto";
+import { createWriteStream } from "node:fs";
+import { mkdir, rename, rm, stat } from "node:fs/promises";
+import path from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import type { Db } from "./db.server.ts";
+import { inspectImage, writePreviews } from "./image.server.ts";
+import { FORMATS, type Format, isPastDay, MAX_PHOTO_BYTES, type parsePhoto, type Size } from "./photo.ts";
+import { photo, tree } from "./schema.server.ts";
+import { getTree } from "./trees.server.ts";
+
+type Key = { userId: string; treeId: string };
+
+const latestFirst = [desc(photo.takenOn), desc(photo.createdAt)];
+
+const dateFormat = new Intl.DateTimeFormat("fr", { dateStyle: "long", timeZone: "UTC" });
+
+function toView({ id, takenOn, dateAssumed, view }: typeof photo.$inferSelect) {
+  return { id, takenOn, dateAssumed, view, date: dateFormat.format(new Date(takenOn)) };
+}
+
+export type PhotoView = ReturnType<typeof toView>;
+
+/** Latest first. */
+export function listPhotos(db: Db, { userId, treeId }: Key, limit = -1) {
+  getTree(db, userId, treeId);
+  return db
+    .select()
+    .from(photo)
+    .where(eq(photo.treeId, treeId))
+    .orderBy(...latestFirst)
+    .limit(limit)
+    .all()
+    .map(toView);
+}
+
+/** The latest photo of each tree, by tree. */
+export function listCovers(db: Db, userId: string) {
+  const covers = new Map<string, string>();
+  const rows = db
+    .select({ id: photo.id, treeId: photo.treeId })
+    .from(photo)
+    .innerJoin(tree, eq(tree.id, photo.treeId))
+    .where(eq(tree.userId, userId))
+    .orderBy(...latestFirst)
+    .all();
+  for (const { id, treeId } of rows) if (!covers.has(treeId)) covers.set(treeId, id);
+  return covers;
+}
+
+/** The photos of the events of a tree, by event. The tree must have been checked. */
+export function photosByEvent(db: Db, treeId: string) {
+  const rows = db
+    .select()
+    .from(photo)
+    .where(and(eq(photo.treeId, treeId), isNotNull(photo.eventId)))
+    .orderBy(photo.takenOn, photo.createdAt)
+    .all();
+  return Map.groupBy(rows, (row) => row.eventId!);
+}
+
+/** Makes these photos the ones of the event. A photo taken off an event stays in the gallery. */
+export function setEventPhotos(db: Pick<Db, "update">, treeId: string, eventId: string, photoIds: string[]) {
+  db.update(photo)
+    .set({ eventId: null })
+    .where(and(eq(photo.treeId, treeId), eq(photo.eventId, eventId)))
+    .run();
+  db.update(photo)
+    .set({ eventId })
+    .where(and(eq(photo.treeId, treeId), isNull(photo.eventId), inArray(photo.id, photoIds)))
+    .run();
+}
+
+export function getPhoto(db: Db, { userId, treeId }: Key, photoId: string) {
+  getTree(db, userId, treeId);
+  const row = db
+    .select()
+    .from(photo)
+    .where(and(eq(photo.id, photoId), eq(photo.treeId, treeId)))
+    .get();
+  if (!row) throw new Response(null, { status: 404 });
+  return row;
+}
+
+export function updatePhoto(
+  db: Db,
+  key: Key,
+  photoId: string,
+  changes: NonNullable<ReturnType<typeof parsePhoto>["photo"]>,
+) {
+  getPhoto(db, key, photoId);
+  db.update(photo)
+    .set({ ...changes, dateAssumed: false, updatedAt: new Date() })
+    .where(eq(photo.id, photoId))
+    .run();
+}
+
+const PREVIEW_SIDES = { miniature: 480, ecran: 1600 } as const;
+
+export function photoFile(dataDir: string, { id, format }: { id: string; format: Format }, size: Size) {
+  return size === "original"
+    ? path.join(dataDir, "photos", "originals", `${id}.${FORMATS[format].extension}`)
+    : path.join(dataDir, "photos", "previews", `${id}-${size}.webp`);
+}
+
+// One photo at a time: decoding several at once could exhaust the memory of a small server.
+let queue: Promise<unknown> = Promise.resolve();
+function inTurn<T>(task: () => Promise<T>) {
+  const result = queue.then(task);
+  queue = result.catch(() => {});
+  return result;
+}
+
+/**
+ * Keeps the file exactly as received and adds it to the tree. Sending the same
+ * identifier again after a lost answer changes nothing.
+ * `today` is the date of the phone, used when the photo does not have its own.
+ */
+export async function addPhoto(
+  { db, dataDir }: { db: Db; dataDir: string },
+  { userId, treeId }: Key,
+  id: string,
+  { body, today }: { body: ReadableStream<Uint8Array> | null; today: string },
+) {
+  getTree(db, userId, treeId);
+  if (!body) throw new Response(null, { status: 400 });
+  for (const folder of ["incoming", "originals", "previews"]) {
+    await mkdir(path.join(dataDir, "photos", folder), { recursive: true });
+  }
+  const incoming = path.join(dataDir, "photos", "incoming", randomUUID());
+  try {
+    await receive(body, incoming);
+    await inTurn(async () => {
+      const existing = db.select().from(photo).where(eq(photo.id, id)).get();
+      if (existing?.treeId === treeId) return;
+      if (existing) throw new Response(null, { status: 404 });
+
+      const info = await inspectImage(incoming);
+      if (!info) throw new Response(null, { status: 415 });
+      const place = { id, format: info.format };
+      try {
+        await writePreviews(
+          incoming,
+          info,
+          (["miniature", "ecran"] as const).map((size) => ({
+            to: photoFile(dataDir, place, size),
+            side: PREVIEW_SIDES[size],
+          })),
+        );
+      } catch (error) {
+        console.error("Unreadable photo", error);
+        throw new Response(null, { status: 415 });
+      }
+      const { size: bytes } = await stat(incoming);
+      await rename(incoming, photoFile(dataDir, place, "original"));
+
+      const now = new Date();
+      const known = info.takenOn && isPastDay(info.takenOn, now) ? info.takenOn : null;
+      db.insert(photo)
+        .values({
+          ...place,
+          treeId,
+          bytes,
+          takenOn: known ?? (isPastDay(today, now) ? today : now.toISOString().slice(0, 10)),
+          dateAssumed: known === null,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .run();
+    });
+  } finally {
+    await rm(incoming, { force: true });
+  }
+}
+
+async function receive(body: ReadableStream<Uint8Array>, to: string) {
+  let size = 0;
+  await pipeline(
+    Readable.fromWeb(body as Parameters<typeof Readable.fromWeb>[0]),
+    async function* (chunks: AsyncIterable<Uint8Array>) {
+      for await (const chunk of chunks) {
+        size += chunk.byteLength;
+        if (size > MAX_PHOTO_BYTES) throw new Response(null, { status: 413 });
+        yield chunk;
+      }
+    },
+    createWriteStream(to, { flush: true }),
+  );
+}

@@ -14,6 +14,10 @@ export default [
     route("arbres/:treeId/journal", "routes/journal.tsx"),
     route("arbres/:treeId/journal/nouveau", "routes/event-new.tsx"),
     route("arbres/:treeId/journal/:eventId", "routes/event-edit.tsx"),
+    route("arbres/:treeId/photos", "routes/photos.tsx"),
+    route("arbres/:treeId/photos/:photoId", "routes/photo.tsx"),
+    route("arbres/:treeId/photos/:photoId/envoi", "routes/photo-upload.ts"),
+    route("arbres/:treeId/photos/:photoId/:size", "routes/photo-file.ts"),
     route("deconnexion", "routes/logout.ts"),
   ]),
 ] satisfies RouteConfig;

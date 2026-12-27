@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { photoUrl } from "~/lib/photo";
 import type { EventView } from "~/lib/events.server";
 
 export function EventList({ treeId, events }: { treeId: string; events: EventView[] }) {
@@ -21,6 +22,19 @@ export function EventList({ treeId, events }: { treeId: string; events: EventVie
             {event.objective && (
               <span className="mt-1 block whitespace-pre-wrap text-muted wrap-anywhere">
                 {t("event.objective", { text: event.objective })}
+              </span>
+            )}
+            {event.photoIds.length > 0 && (
+              <span className="mt-2 flex flex-wrap gap-2">
+                {event.photoIds.map((id, index) => (
+                  <img
+                    key={id}
+                    src={photoUrl(treeId, id, "miniature")}
+                    alt={t("photo.number", { number: index + 1 })}
+                    loading="lazy"
+                    className="size-20 rounded-lg bg-surface object-cover"
+                  />
+                ))}
               </span>
             )}
           </Link>

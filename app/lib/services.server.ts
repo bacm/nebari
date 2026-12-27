@@ -4,7 +4,8 @@ import { readEnv } from "./env.server.ts";
 
 const env = readEnv(process.env);
 
-export const db = openDatabase(env.dataDir);
+export const { dataDir } = env;
+export const db = openDatabase(dataDir);
 export const auth = createAuth(db, env);
 
 /** Calls a Better Auth endpoint over its HTTP handler, so its rate limits and origin checks apply. */
