@@ -1,4 +1,5 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { EVENT_TYPES } from "./event.ts";
 import { AGE_KINDS, EXPOSURES, STATUSES, type Stage } from "./tree.ts";
 
 // Tables required by Better Auth. Property names must match its field names.
@@ -94,4 +95,23 @@ export const tree = sqliteTable(
     ...timestamps,
   },
   (table) => [index("tree_user_id_idx").on(table.userId)],
+);
+
+export const event = sqliteTable(
+  "event",
+  {
+    id: text("id").primaryKey(),
+    treeId: text("tree_id")
+      .notNull()
+      .references(() => tree.id, { onDelete: "restrict" }),
+    /** Clock time where the tree is, without time zone: YYYY-MM-DDTHH:MM */
+    occurredAt: text("occurred_at").notNull(),
+    type: text("type", { enum: EVENT_TYPES }).notNull(),
+    /** Name of the event when its type is "custom" */
+    customType: text("custom_type"),
+    description: text("description"),
+    objective: text("objective"),
+    ...timestamps,
+  },
+  (table) => [index("event_tree_id_occurred_at_idx").on(table.treeId, table.occurredAt)],
 );

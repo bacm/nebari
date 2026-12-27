@@ -5,3 +5,5 @@ export const primaryButton =
   "inline-flex min-h-12 items-center justify-center rounded-lg bg-moss px-5 font-medium text-paper disabled:opacity-60";
 
 export const textLink = "inline-flex min-h-11 items-center text-moss underline underline-offset-4";
+
+export const dangerLink = "min-h-11 text-danger underline underline-offset-4";

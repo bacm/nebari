@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import { and, eq, ne } from "drizzle-orm";
 import type { Db } from "./db.server.ts";
 import { tree } from "./schema.server.ts";
@@ -32,11 +31,19 @@ export function getTree(db: Db, userId: string, treeId: string) {
   return row;
 }
 
-export function createTree(db: Db, userId: string, input: TreeInput) {
-  const id = randomUUID();
+/** Saving the same identifier again replaces the first attempt: see draft.server.ts. */
+export function createTree(db: Db, userId: string, id: string, input: TreeInput) {
   const now = new Date();
-  db.insert(tree).values({ ...input, id, userId, createdAt: now, updatedAt: now }).run();
-  return id;
+  const { changes } = db
+    .insert(tree)
+    .values({ ...input, id, userId, createdAt: now, updatedAt: now })
+    .onConflictDoUpdate({
+      target: tree.id,
+      set: { ...input, updatedAt: now },
+      setWhere: eq(tree.userId, userId),
+    })
+    .run();
+  if (changes === 0) throw new Response(null, { status: 404 });
 }
 
 export function updateTree(db: Db, userId: string, treeId: string, changes: TreeInput | { status: Status }) {

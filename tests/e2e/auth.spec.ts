@@ -5,7 +5,16 @@ import { fr, signIn, test } from "./fixtures.ts";
 const treesHeading = (page: Page) => page.getByRole("heading", { name: fr.trees.title });
 
 // Add the address of each new protected page here, with its .data twin.
-for (const path of ["/", "/arbres/nouveau", "/arbres/un-id", "/arbres/un-id/modifier", "/deconnexion"]) {
+for (const path of [
+  "/",
+  "/arbres/nouveau",
+  "/arbres/un-id",
+  "/arbres/un-id/modifier",
+  "/arbres/un-id/journal",
+  "/arbres/un-id/journal/nouveau",
+  "/arbres/un-id/journal/un-id",
+  "/deconnexion",
+]) {
   const dataPath = path === "/" ? "/_.data" : `${path}.data`;
 
   test(`AC-01: ${path} gives nothing without a valid session`, async ({ request }) => {

@@ -15,6 +15,13 @@
       "when": 1798391339622,
       "tag": "0001_trees",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798394379418,
+      "tag": "0002_events",
+      "breakpoints": true
     }
   ]
 }

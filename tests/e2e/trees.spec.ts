@@ -1,23 +1,9 @@
-import { randomUUID } from "node:crypto";
 import { type Page, expect } from "@playwright/test";
-import { fr, signIn, test } from "./fixtures.ts";
+import { createTree, fr, input, save, signIn, test, unique } from "./fixtures.ts";
 
 const { fields, stage, status } = fr.tree;
 
-// Both projects share one database: names are unique and the list is never assumed to be empty.
-const unique = (name: string) => `${name} ${randomUUID().slice(0, 8)}`;
-
-const input = (page: Page, label: string) => page.getByLabel(label, { exact: true });
 const treeLink = (page: Page, name: string) => page.getByRole("link", { name });
-const save = (page: Page) => page.getByRole("button", { name: fr.tree.save }).click();
-
-async function createTree(page: Page, name: string, species = "") {
-  await page.goto("/arbres/nouveau");
-  await input(page, fields.name).fill(name);
-  await input(page, fields.species).fill(species);
-  await save(page);
-  await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/connexion");
@@ -111,7 +97,7 @@ test("AC-03, AC-04: a mistake keeps what was typed and moves to the field to cor
   await input(page, stage.cutting).check();
   await save(page);
 
-  await expect(page.getByRole("alert")).toHaveText(fr.tree.fixErrors);
+  await expect(page.getByRole("alert")).toHaveText(fr.form.fixErrors);
   await expect(input(page, fields.name)).toBeFocused();
   await expect(input(page, fields.name)).toHaveAccessibleDescription(`${fr.tree.hints.name} ${fr.tree.errors.required}`);
   await expect(input(page, fields.species)).toHaveValue("Pin sylvestre");
@@ -208,7 +194,7 @@ test("AC-03: losing the connection while saving keeps everything typed", async (
 
   await context.setOffline(true);
   await save(page);
-  await expect(page.getByRole("alert")).toHaveText(fr.tree.notSaved);
+  await expect(page.getByRole("alert")).toHaveText(fr.form.notSaved);
   await expect(input(page, fields.notes)).toHaveValue("Une longue note");
 
   await context.setOffline(false);

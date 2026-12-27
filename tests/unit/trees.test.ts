@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -27,7 +28,9 @@ afterEach(() => {
 function add(userId: string, fields: Record<string, string>) {
   const form = new FormData();
   for (const [name, value] of Object.entries({ ageKind: "unknown", ...fields })) form.set(name, value);
-  return createTree(db, userId, parseTree(readTreeForm(form), 2026).tree!);
+  const id = randomUUID();
+  createTree(db, userId, id, parseTree(readTreeForm(form), 2026).tree!);
+  return id;
 }
 
 const names = (query = "", past = false) => listTrees(db, "me", { query, past }).map((tree) => tree.name);
