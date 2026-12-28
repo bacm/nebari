@@ -1,32 +1,41 @@
 import { useTranslation } from "react-i18next";
 import { data, Form, Link, redirect } from "react-router";
 import { BackLink } from "~/components/back-link";
+import { DeleteForm } from "~/components/delete-form";
 import { SaveBar, useFields } from "~/components/form";
 import { textLink } from "~/components/ui";
 import { keepFormOnFailure } from "~/lib/keep-form";
 import { LANGUAGE } from "~/lib/i18n";
 import { parsePhoto, type PhotoFormValues, photoUrl, readPhotoForm, VIEWS } from "~/lib/photo";
-import { getPhoto, updatePhoto } from "~/lib/photos.server";
-import { db } from "~/lib/services.server";
+import { deletePhoto, getPhoto, listPhotos, updatePhoto } from "~/lib/photos.server";
+import { dataDir, db } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
 import type { Route } from "./+types/photo";
 
 export function loader({ params, context }: Route.LoaderArgs) {
-  const photo = getPhoto(db, { userId: context.get(userContext).id, treeId: params.treeId }, params.photoId);
+  const key = { userId: context.get(userContext).id, treeId: params.treeId };
+  const photo = getPhoto(db, key, params.photoId);
   const megabytes = new Intl.NumberFormat(LANGUAGE, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   return {
     values: { takenOn: photo.takenOn, view: photo.view ?? "" } satisfies PhotoFormValues,
     dateAssumed: photo.dateAssumed,
+    canCompare: listPhotos(db, key, 2).length > 1,
     eventId: photo.eventId,
     size: megabytes.format(photo.bytes / 1_000_000),
   };
 }
 
 export async function action({ request, params, context }: Route.ActionArgs) {
-  const values = readPhotoForm(await request.formData());
+  const key = { userId: context.get(userContext).id, treeId: params.treeId };
+  const form = await request.formData();
+  if (form.get("intent") === "delete") {
+    await deletePhoto({ db, dataDir }, key, params.photoId);
+    return redirect(`/arbres/${params.treeId}/photos`);
+  }
+  const values = readPhotoForm(form);
   const { photo, errors } = parsePhoto(values, new Date());
   if (!photo) return data({ values, errors }, { status: 422 });
-  updatePhoto(db, { userId: context.get(userContext).id, treeId: params.treeId }, params.photoId, photo);
+  updatePhoto(db, key, params.photoId, photo);
   return redirect(`/arbres/${params.treeId}/photos`);
 }
 
@@ -68,6 +77,11 @@ export default function Photo({ loaderData, actionData, params }: Route.Componen
           )}
         </div>
         <div className="mt-6 flex flex-wrap gap-x-6">
+          {loaderData.canCompare && (
+            <Link to={`/arbres/${treeId}/comparer?photo=${photoId}`} className={textLink}>
+              {t("compare.open")}
+            </Link>
+          )}
           {loaderData.eventId && (
             <Link to={`/arbres/${treeId}/journal/${loaderData.eventId}`} className={textLink}>
               {t("photo.event")}
@@ -79,6 +93,10 @@ export default function Photo({ loaderData, actionData, params }: Route.Componen
         </div>
         <SaveBar cancelTo={`/arbres/${treeId}/photos`} notSaved={notSaved} />
       </Form>
+      <DeleteForm
+        label={t("photo.delete")}
+        question={t(loaderData.eventId ? "photo.confirmDeleteWithEvent" : "photo.confirmDelete")}
+      />
     </>
   );
 }

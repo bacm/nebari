@@ -11,6 +11,8 @@
 - **La restauration** est une commande sur le serveur, réservée à une installation sans arbre. Elle contrôle la somme de chaque photo, refait les miniatures, puis enregistre toutes les données en une fois.
 - Le compte, le mot de passe et les sessions ne sont pas dans l'archive.
 
+- **Version 2** depuis Nebari v0.2 : les mesures sont ajoutées. Une archive en version 1 se restaure toujours, sans mesure. Une archive en version 2 demande Nebari v0.2 ou plus récent.
+
 ## Options écartées
 
 - **Copier la base et le dossier de photos :** plus simple, mais lisible seulement par une version proche de Nebari.

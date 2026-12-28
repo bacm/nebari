@@ -128,7 +128,9 @@
     "cancel": "Annuler",
     "leave": "Votre saisie n’est pas enregistrée. Fermer quand même ?",
     "notSaved": "Pas enregistré : le serveur ne répond pas. Votre saisie est toujours là, réessayez.",
-    "fixErrors": "Certains champs sont à corriger."
+    "fixErrors": "Certains champs sont à corriger.",
+    "confirmDelete": "Oui, supprimer",
+    "keep": "Non, garder"
   },
   "journal": {
     "heading": "Journal",
@@ -189,8 +191,6 @@
     },
     "delete": "Supprimer cet événement",
     "confirmDelete": "Supprimer définitivement cet événement ?",
-    "confirm": "Oui, supprimer",
-    "keep": "Non, le garder",
     "errors": {
       "required": "Choisissez un type d’événement.",
       "customRequired": "Donnez un nom à cet événement.",
@@ -247,7 +247,10 @@
       "invalidDate": "Indiquez une date valide.",
       "future": "Cette date est dans le futur.",
       "invalidView": "Choisissez une vue de la liste."
-    }
+    },
+    "delete": "Supprimer cette photo",
+    "confirmDelete": "Supprimer définitivement cette photo ? L’original sera effacé du serveur.",
+    "confirmDeleteWithEvent": "Supprimer définitivement cette photo ? L’original sera effacé du serveur. L’événement qu’elle illustre reste dans le journal."
   },
   "data": {
     "title": "Mes données",
@@ -255,10 +258,12 @@
     "trees_other": "{{count}} arbres",
     "events_one": "{{count}} événement",
     "events_other": "{{count}} événements",
+    "measures_one": "{{count}} mesure",
+    "measures_other": "{{count}} mesures",
     "photos_one": "{{count}} photo ({{size}} Mo)",
     "photos_other": "{{count}} photos ({{size}} Mo)",
     "export": "Exporter mes données",
-    "exportHint": "Vous recevez une archive ZIP avec toutes les fiches, le journal et les photos originales. Gardez-la ailleurs que sur le serveur : elle suffit pour tout restaurer.",
+    "exportHint": "Vous recevez une archive ZIP avec toutes les fiches, le journal, les mesures et les photos originales. Gardez-la ailleurs que sur le serveur : elle suffit pour tout restaurer.",
     "gps": "Les photos originales peuvent contenir la position GPS de la prise de vue. Ne partagez cette archive qu’avec des personnes de confiance.",
     "download": "Télécharger l’archive"
   },
@@ -297,5 +302,96 @@
     "ask": "Proposer l’espèce",
     "again": "Réessayer",
     "later": "Je ne sais pas"
+  },
+  "compare": {
+    "open": "Comparer",
+    "title": "Avant / après",
+    "before": "Avant",
+    "after": "Après",
+    "mode": {
+      "label": "Façon de comparer",
+      "slider": "Curseur",
+      "side": "Côte à côte",
+      "overlay": "Superposer"
+    },
+    "position": "Position du curseur",
+    "opacity": "Avant",
+    "choose": {
+      "before": "Choisir la photo d’avant",
+      "after": "Choisir la photo d’après"
+    },
+    "adjust": "Ajuster le cadrage",
+    "adjustHint": "Déplacez la photo « avant » avec un doigt. Avec deux, agrandissez-la ou tournez-la.",
+    "adjustKeys": "Photo « avant » à placer. Les flèches du clavier la déplacent.",
+    "size": "Taille",
+    "angle": "Inclinaison",
+    "done": "Terminer",
+    "reset": "Recommencer"
+  },
+  "measure": {
+    "heading": "Mesures",
+    "title": "Mesures · {{name}}",
+    "new": "Mesurer {{name}}",
+    "add": "Mesurer",
+    "whole": "Toutes les courbes",
+    "empty": "Aucune mesure pour l’instant.",
+    "onlyMeasured": "Remplissez seulement ce que vous avez mesuré.",
+    "last": "Dernière : {{value}} {{unit}}, le {{date}}",
+    "other": "Autre mesure",
+    "another": "Encore une autre",
+    "noMethod": "Non précisée",
+    "labelExample": "Longueur du pot",
+    "pointExample": "à 5 cm du sol",
+    "about": "≈ {{value}}",
+    "unchanged": "Pas de changement depuis le {{date}}.",
+    "change": "{{change}} {{unit}} depuis le {{date}}.",
+    "changeAbout": "Environ {{change}} {{unit}} depuis le {{date}}.",
+    "pace": "En moyenne {{change}} {{unit}} par an.",
+    "curve": "Courbe : {{name}}. Les valeurs sont dans la liste qui suit.",
+    "readings": "Relevés : {{name}}",
+    "hollow": "Point creux : valeur estimée.",
+    "delete": "Supprimer ce relevé",
+    "confirmDelete": "Supprimer définitivement ce relevé ?",
+    "kind": {
+      "height": "Hauteur",
+      "crownWidth": "Largeur de la couronne",
+      "trunkDiameter": "Diamètre du tronc",
+      "trunkCircumference": "Circonférence du tronc",
+      "nebariDiameter": "Diamètre du nebari",
+      "firstBranchHeight": "Hauteur de la première charpentière",
+      "leafLength": "Longueur des feuilles",
+      "internodeLength": "Longueur des entre-nœuds",
+      "custom": "Personnalisée"
+    },
+    "method": {
+      "ruler": "Règle",
+      "tape": "Mètre ruban",
+      "caliper": "Pied à coulisse",
+      "eye": "Estimation à l’œil",
+      "photo": "Estimation d’après une photo"
+    },
+    "fields": {
+      "measuredOn": "Date",
+      "value": "Valeur",
+      "method": "Méthode",
+      "point": "Point de référence",
+      "uncertainty": "Incertitude (±)",
+      "kind": "Mesure",
+      "label": "Nom de la mesure",
+      "unit": "Unité"
+    },
+    "hints": {
+      "method": "Une estimation est toujours signalée comme telle.",
+      "commonMethod": "Pour toutes les valeurs de cet écran.",
+      "point": "Les relevés faits au même point forment une courbe."
+    },
+    "errors": {
+      "invalidDate": "Indiquez une date valide.",
+      "future": "Cette date est dans le futur.",
+      "invalidValue": "Indiquez un nombre, par exemple 12 ou 12,5.",
+      "tooLong": "Ce texte est trop long.",
+      "labelRequired": "Donnez un nom à cette mesure.",
+      "nothing": "Remplissez au moins une mesure."
+    }
   }
 }

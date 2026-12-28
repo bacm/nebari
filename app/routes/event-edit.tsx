@@ -1,8 +1,7 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { data, Form, redirect, useNavigation } from "react-router";
+import { data, redirect } from "react-router";
+import { DeleteForm } from "~/components/delete-form";
 import { EventForm } from "~/components/event-form";
-import { dangerLink, textLink } from "~/components/ui";
 import { type EventFormValues, parseEvent, readEventForm, readPhotoIds } from "~/lib/event";
 import { deleteEvent, getEvent, updateEvent } from "~/lib/events.server";
 import { keepFormOnFailure } from "~/lib/keep-form";
@@ -44,8 +43,6 @@ export function clientAction({ serverAction }: Route.ClientActionArgs) {
 
 export default function EditEvent({ loaderData, actionData, params }: Route.ComponentProps) {
   const { t } = useTranslation();
-  const busy = useNavigation().state !== "idle";
-  const [confirming, setConfirming] = useState(false);
   return (
     <>
       <EventForm
@@ -56,28 +53,7 @@ export default function EditEvent({ loaderData, actionData, params }: Route.Comp
         values={loaderData.values}
         {...actionData}
       />
-      {/* A form of its own, so that the Enter key can never delete. */}
-      <Form method="post" className="mt-8 max-w-2xl" aria-label={t("event.delete")}>
-        <input type="hidden" name="intent" value="delete" />
-        {confirming ? (
-          <>
-            <p role="alert">{t("event.confirmDelete")}</p>
-            {/* The safe answer comes first, where a double tap would land. */}
-            <div className="flex gap-6">
-              <button type="button" onClick={() => setConfirming(false)} className={textLink}>
-                {t("event.keep")}
-              </button>
-              <button type="submit" disabled={busy} className={dangerLink}>
-                {t("event.confirm")}
-              </button>
-            </div>
-          </>
-        ) : (
-          <button type="button" onClick={() => setConfirming(true)} className={dangerLink}>
-            {t("event.delete")}
-          </button>
-        )}
-      </Form>
+      <DeleteForm label={t("event.delete")} question={t("event.confirmDelete")} />
     </>
   );
 }

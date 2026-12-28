@@ -16,7 +16,7 @@ export type FormProps<Values> = {
 
 /** Labels, hints and errors of a form. Texts come from `<scope>.fields`, `.hints` and `.errors`. */
 export function useFields<Values extends object>(
-  scope: "tree" | "event" | "photo",
+  scope: "tree" | "event" | "photo" | "measure",
   { values, errors, hints }: Pick<FormProps<Values>, "values" | "errors"> & { hints: (keyof Values)[] },
 ) {
   const { t } = useTranslation();

@@ -5,16 +5,18 @@ import { z } from "zod";
 import { EventList } from "~/components/event-list";
 import { Icon } from "~/components/icon";
 import { Identify } from "~/components/identify";
+import { MeasureSummary } from "~/components/measure-series";
 import { PhotoGrid } from "~/components/photo-grid";
 import { PhotoButton, PhotoUploadStatus, useGallery } from "~/components/photo-upload";
 import { TreeSheet } from "~/components/tree-sheet";
-import { field, iconButton, pageTitle, primaryButton, sectionTitle, textLink } from "~/components/ui";
+import { field, iconButton, pageTitle, primaryButton, secondaryButton, sectionTitle, textLink } from "~/components/ui";
 import { takeArriving } from "~/lib/arriving";
 import { newDraftId, readDraftId } from "~/lib/draft.server";
 import { clockTime, parseEvent } from "~/lib/event";
 import { createEvent, listEvents } from "~/lib/events.server";
 import { LANGUAGE } from "~/lib/i18n";
 import { keepFormOnFailure } from "~/lib/keep-form";
+import { listSeries } from "~/lib/measures.server";
 import { photoUrl } from "~/lib/photo";
 import { listPhotos } from "~/lib/photos.server";
 import { db, openai } from "~/lib/services.server";
@@ -39,6 +41,7 @@ export function loader({ params, context }: Route.LoaderArgs) {
     draftId: newDraftId(),
     journal: listEvents(db, { userId, treeId: params.treeId }, { limit: 5 }),
     photos: listPhotos(db, { userId, treeId: params.treeId }, LATEST),
+    series: listSeries(db, { userId, treeId: params.treeId }),
     age: birthYear === null ? null : year - birthYear,
     price:
       priceCents === null
@@ -234,11 +237,45 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
             ) : (
               <>
                 <PhotoGrid treeId={tree.id} photos={photos.slice(0, LATEST)} label={t("photo.heading")} />
-                <Link to="photos" className={`${textLink} mt-2`}>
-                  {t("photo.whole")}
-                </Link>
+                <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  {photos.length > 1 && (
+                    <Link to="comparer" className={secondaryButton}>
+                      <Icon name="compare" />
+                      {t("compare.open")}
+                    </Link>
+                  )}
+                  <Link to="photos" className={textLink}>
+                    {t("photo.whole")}
+                  </Link>
+                </div>
               </>
             )}
+          </section>
+
+          <section className="mt-10">
+            <h2 className={`${sectionTitle} mb-3`}>{t("measure.heading")}</h2>
+            {tree.series.length === 0 ? (
+              <p className="text-muted">{t("measure.empty")}</p>
+            ) : (
+              <ul aria-label={t("measure.heading")}>
+                {tree.series.map((series) => (
+                  <li key={series.key} className="border-t border-line/40 py-3">
+                    <MeasureSummary series={series} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link to="mesures/nouvelles" className={secondaryButton}>
+                <Icon name="ruler" />
+                {t("measure.add")}
+              </Link>
+              {tree.series.length > 0 && (
+                <Link to="mesures" className={textLink}>
+                  {t("measure.whole")}
+                </Link>
+              )}
+            </div>
           </section>
 
           {!isNew && <div className="mt-10">{sheet}</div>}
