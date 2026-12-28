@@ -28,6 +28,8 @@ test("AC-41, AC-42, AC-44: the sheet shows advice for the species, with its cert
   await input(page, fr.event.fields.type).selectOption(fr.event.type.repotting);
   await input(page, fr.event.fields.occurredAt).fill("2026-03-03T10:00");
   await save(page);
+  // Leaving before the answer would cancel the recording.
+  await expect(page).not.toHaveURL(/nouveau/);
   await page.goto(page.url().replace(/(arbres\/[^/]+).*/, "$1/conseils"));
   await expect(page.getByText("Dernier rempotage noté : 3 mars 2026.")).toBeVisible();
 
