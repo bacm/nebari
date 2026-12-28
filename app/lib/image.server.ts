@@ -56,6 +56,12 @@ export async function makePreviews(file: string, info: ImageInfo, sides: number[
   return previews;
 }
 
+/** Width divided by height, read from the header of a preview. */
+export async function readRatio(preview: string) {
+  const { width, height } = await sharp(preview).metadata();
+  return width / height;
+}
+
 /** A smaller copy of a preview. sharp never copies metadata unless asked. */
 export const reduce = (preview: string, side: number) =>
   sharp(preview).resize(side, side, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();

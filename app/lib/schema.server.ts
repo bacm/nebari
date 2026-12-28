@@ -1,4 +1,5 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { Mark } from "./design.ts";
 import { EVENT_TYPES } from "./event.ts";
 import { KINDS, METHODS, UNITS } from "./measure.ts";
 import { FORMATS, type Format, VIEWS } from "./photo.ts";
@@ -165,4 +166,24 @@ export const measure = sqliteTable(
     ...timestamps,
   },
   (table) => [index("measure_tree_id_measured_on_idx").on(table.treeId, table.measuredOn)],
+);
+
+/** A possible future of a tree, drawn on one of its photos. The photo itself never changes. */
+export const design = sqliteTable(
+  "design",
+  {
+    id: text("id").primaryKey(),
+    treeId: text("tree_id")
+      .notNull()
+      .references(() => tree.id, { onDelete: "restrict" }),
+    /** A drawing means nothing without its photo. */
+    photoId: text("photo_id")
+      .notNull()
+      .references(() => photo.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    notes: text("notes"),
+    marks: text("marks", { mode: "json" }).$type<Mark[]>().notNull(),
+    ...timestamps,
+  },
+  (table) => [index("design_tree_id_idx").on(table.treeId), index("design_photo_id_idx").on(table.photoId)],
 );

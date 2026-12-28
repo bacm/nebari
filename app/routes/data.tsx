@@ -13,7 +13,7 @@ export function loader({ context }: Route.LoaderArgs) {
   return { ...counts, size: megabytes.format(bytes / 1_000_000) };
 }
 
-export default function Data({ loaderData: { trees, events, measures, photos, size } }: Route.ComponentProps) {
+export default function Data({ loaderData: { trees, events, measures, designs, photos, size } }: Route.ComponentProps) {
   const { t } = useTranslation();
   return (
     <>
@@ -24,6 +24,7 @@ export default function Data({ loaderData: { trees, events, measures, photos, si
         <li>{t("data.trees", { count: trees })}</li>
         <li>{t("data.events", { count: events })}</li>
         <li>{t("data.measures", { count: measures })}</li>
+        <li>{t("data.designs", { count: designs })}</li>
         <li>{t("data.photos", { count: photos, size })}</li>
       </ul>
       <section className="mt-8 max-w-2xl">

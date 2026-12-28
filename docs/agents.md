@@ -22,7 +22,7 @@ On crée un agent quand sa tâche revient souvent et que la session principale l
 | UX/UI Designer | Session principale | Le design system existe et doit être contrôlé |
 | Backend Engineer | Session principale | Des chantiers serveur et écran avancent en parallèle |
 | Frontend Engineer | Session principale | Idem |
-| Imaging Engineer | Session principale | v0.2 ou v0.4, pour l'alignement et l'annotation |
+| Imaging Engineer | Session principale | L'alignement automatique ou les mesures d'après photo commencent |
 | QA & Test Engineer | `test-engineer` | En place |
 | Security Engineer | Commande `/security-review` de Claude Code | v1.0, avec plusieurs utilisateurs |
 | DevOps Engineer | Session principale | Non prévu |

@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { data, Form, Link, useFetcher, useNavigation, useSearchParams } from "react-router";
 import { z } from "zod";
+import { DesignStrip } from "~/components/design-strip";
 import { EventList } from "~/components/event-list";
 import { Icon } from "~/components/icon";
 import { Identify } from "~/components/identify";
@@ -11,6 +12,7 @@ import { PhotoButton, PhotoUploadStatus, useGallery } from "~/components/photo-u
 import { TreeSheet } from "~/components/tree-sheet";
 import { field, iconButton, pageTitle, primaryButton, secondaryButton, sectionTitle, textLink } from "~/components/ui";
 import { takeArriving } from "~/lib/arriving";
+import { listDesigns } from "~/lib/designs.server";
 import { newDraftId, readDraftId } from "~/lib/draft.server";
 import { clockTime, parseEvent } from "~/lib/event";
 import { createEvent, listEvents } from "~/lib/events.server";
@@ -19,7 +21,7 @@ import { keepFormOnFailure } from "~/lib/keep-form";
 import { listSeries } from "~/lib/measures.server";
 import { photoUrl } from "~/lib/photo";
 import { listPhotos } from "~/lib/photos.server";
-import { db, openai } from "~/lib/services.server";
+import { dataDir, db, openai } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
 import { longDate, PART_NAMES, PARTS, parseTree, readTreeForm, STATUSES, treeValues } from "~/lib/tree";
 import { getTree, updateTree } from "~/lib/trees.server";
@@ -28,7 +30,7 @@ import type { Route } from "./+types/tree";
 /** Number of photos shown on the sheet. */
 const LATEST = 4;
 
-export function loader({ params, context }: Route.LoaderArgs) {
+export async function loader({ params, context }: Route.LoaderArgs) {
   const userId = context.get(userContext).id;
   const row = getTree(db, userId, params.treeId);
   const { priceCents, acquiredOn, birthYear, userId: _, ...tree } = row;
@@ -41,6 +43,7 @@ export function loader({ params, context }: Route.LoaderArgs) {
     draftId: newDraftId(),
     journal: listEvents(db, { userId, treeId: params.treeId }, { limit: 5 }),
     photos: listPhotos(db, { userId, treeId: params.treeId }, LATEST),
+    designs: await listDesigns({ db, dataDir }, { userId, treeId: params.treeId }),
     series: listSeries(db, { userId, treeId: params.treeId }),
     age: birthYear === null ? null : year - birthYear,
     price:
@@ -210,7 +213,22 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
 
           {isNew && <div className="mt-6">{sheet}</div>}
 
-          <section className={isNew ? "mt-10" : "mt-6"}>
+          {photos.length > 0 && (
+            <section className={isNew ? "mt-10" : "mt-6"}>
+              <h2 className={`${sectionTitle} mb-3`}>{t("design.heading")}</h2>
+              {tree.designs.length === 0 ? (
+                <p className="text-muted">{t("design.empty")}</p>
+              ) : (
+                <DesignStrip treeId={tree.id} designs={tree.designs} />
+              )}
+              <Link to="avenir/nouveau" className={`${secondaryButton} mt-3`}>
+                <Icon name="draw" />
+                {t(tree.designs.length === 0 ? "design.first" : "design.another")}
+              </Link>
+            </section>
+          )}
+
+          <section className={isNew || photos.length > 0 ? "mt-10" : "mt-6"}>
             <h2 className={`${sectionTitle} mb-5`}>{t("journal.heading")}</h2>
             {tree.journal.events.length === 0 ? (
               <p className="text-muted">{t("journal.empty")}</p>

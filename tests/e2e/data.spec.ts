@@ -12,7 +12,7 @@ const HEIC = { path: "tests/photos/iphone.heic", day: "2024-05-12" };
 const RESTORED_PORT = 4175;
 
 type Row = Record<string, unknown> & { id: string };
-type Content = { exportedAt?: string; trees: Row[]; events: Row[]; photos: Row[]; measures: Row[] };
+type Content = { exportedAt?: string; trees: Row[]; events: Row[]; photos: Row[]; measures: Row[]; designs: Row[] };
 
 const openData = (page: Page) => page.getByRole("link", { name: fr.data.title }).click();
 const downloadLink = (page: Page) => page.getByRole("link", { name: fr.data.download });
@@ -130,9 +130,9 @@ test("AC-19: an archive restored on a new server gives back the same trees, even
      import { TEST_ACCOUNT } from "./tests/e2e/account.ts";
      await saveAccount(db, auth, TEST_ACCOUNT);`,
   );
-  const { trees, events, measures, photos } = before.content;
+  const { trees, events, measures, designs, photos } = before.content;
   expect((await node("scripts/restore.ts", file)).stdout).toContain(
-    `Arbres : ${trees.length}, événements : ${events.length}, mesures : ${measures.length}, photos : ${photos.length}.`,
+    `Arbres : ${trees.length}, événements : ${events.length}, mesures : ${measures.length}, futurs : ${designs.length}, photos : ${photos.length}.`,
   );
 
   const server = spawn(process.execPath, ["server/index.ts"], { env, stdio: "inherit" });

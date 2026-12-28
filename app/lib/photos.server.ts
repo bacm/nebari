@@ -98,7 +98,7 @@ export function updatePhoto(
     .run();
 }
 
-/** Erases the original and its copies. The event it illustrated stays. */
+/** Erases the original, its copies and the designs drawn on it. The event it illustrated stays. */
 export async function deletePhoto({ db, dataDir }: Store, key: Key, photoId: string) {
   const row = getPhoto(db, key, photoId);
   // The files first: if one resists, the photo is still in the gallery to be deleted again.
