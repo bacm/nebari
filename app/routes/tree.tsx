@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { data, Form, Link, useFetcher, useNavigation, useSearchParams } from "react-router";
 import { z } from "zod";
+import { AdviceSummary } from "~/components/advice";
 import { DesignStrip } from "~/components/design-strip";
 import { EventList } from "~/components/event-list";
 import { Icon } from "~/components/icon";
@@ -11,11 +12,12 @@ import { PhotoGrid } from "~/components/photo-grid";
 import { PhotoButton, PhotoUploadStatus, useGallery } from "~/components/photo-upload";
 import { TreeSheet } from "~/components/tree-sheet";
 import { field, iconButton, pageTitle, primaryButton, secondaryButton, sectionTitle, textLink } from "~/components/ui";
+import { adviseTree } from "~/lib/advice";
 import { takeArriving } from "~/lib/arriving";
 import { listDesigns } from "~/lib/designs.server";
 import { newDraftId, readDraftId } from "~/lib/draft.server";
 import { clockTime, parseEvent } from "~/lib/event";
-import { createEvent, listEvents } from "~/lib/events.server";
+import { createEvent, lastRepotting, listEvents } from "~/lib/events.server";
 import { LANGUAGE } from "~/lib/i18n";
 import { keepFormOnFailure } from "~/lib/keep-form";
 import { listSeries } from "~/lib/measures.server";
@@ -23,7 +25,7 @@ import { photoUrl } from "~/lib/photo";
 import { listPhotos } from "~/lib/photos.server";
 import { dataDir, db, openai } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
-import { longDate, PART_NAMES, PARTS, parseTree, readTreeForm, STATUSES, treeValues } from "~/lib/tree";
+import { centimetres, longDate, PART_NAMES, PARTS, parseTree, readTreeForm, STATUSES, treeValues } from "~/lib/tree";
 import { getTree, updateTree } from "~/lib/trees.server";
 import type { Route } from "./+types/tree";
 
@@ -34,10 +36,15 @@ export async function loader({ params, context }: Route.LoaderArgs) {
   const userId = context.get(userContext).id;
   const row = getTree(db, userId, params.treeId);
   const { priceCents, acquiredOn, birthYear, userId: _, ...tree } = row;
-  const year = new Date().getFullYear();
+  const today = new Date();
+  const year = today.getFullYear();
+  const { guide, now, style } = adviseTree(row, today.getMonth() + 1);
   // Formatted here so that the server and the phone never disagree.
   return {
     ...tree,
+    // The most pressing ones only: the others have their own page.
+    advice: { guide, now: now.slice(0, 3), style: style.tips.length > 0 ? style.name : null },
+    repotted: lastRepotting(db, { userId, treeId: params.treeId }),
     canPropose: openai !== null,
     values: treeValues(row, year),
     draftId: newDraftId(),
@@ -131,6 +138,15 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
         origin: known(tree.acquired?.date, tree.origin, tree.price),
         age: known(t(`tree.age.${tree.ageKind}`, { count: tree.age ?? 0 })),
         place: known(tree.location, tree.exposure && t(`tree.exposure.${tree.exposure}`)),
+        pot: known(
+          tree.container && t(`tree.container.${tree.container}`),
+          tree.potShape && t(`tree.potShape.${tree.potShape}`),
+          potSize(tree),
+          tree.potMaterial && t(`tree.potMaterial.${tree.potMaterial}`),
+          tree.substrate.map((code) => t(`tree.substrate.${code}`)).join(", "),
+          tree.potNotes,
+          tree.repotted && t("tree.repotted", { date: tree.repotted }),
+        ),
         training: known(
           tree.currentStyle,
           tree.targetStyle && t("tree.sheet.toward", { style: tree.targetStyle }),
@@ -211,24 +227,13 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
             </p>
           )}
 
-          {isNew && <div className="mt-6">{sheet}</div>}
+          <div className="mt-6">
+            <AdviceSummary treeId={tree.id} advice={tree.advice} hasSpecies={!!(tree.species || tree.scientificName)} />
+          </div>
 
-          {photos.length > 0 && (
-            <section className={isNew ? "mt-10" : "mt-6"}>
-              <h2 className={`${sectionTitle} mb-3`}>{t("design.heading")}</h2>
-              {tree.designs.length === 0 ? (
-                <p className="text-muted">{t("design.empty")}</p>
-              ) : (
-                <DesignStrip treeId={tree.id} designs={tree.designs} />
-              )}
-              <Link to="avenir/nouveau" className={`${secondaryButton} mt-3`}>
-                <Icon name="draw" />
-                {t(tree.designs.length === 0 ? "design.first" : "design.another")}
-              </Link>
-            </section>
-          )}
+          {isNew && <div className="mt-10">{sheet}</div>}
 
-          <section className={isNew || photos.length > 0 ? "mt-10" : "mt-6"}>
+          <section className="mt-10">
             <h2 className={`${sectionTitle} mb-5`}>{t("journal.heading")}</h2>
             {tree.journal.events.length === 0 ? (
               <p className="text-muted">{t("journal.empty")}</p>
@@ -245,6 +250,21 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
               />
             )}
           </section>
+
+          {photos.length > 0 && (
+            <section className="mt-10">
+              <h2 className={`${sectionTitle} mb-3`}>{t("design.heading")}</h2>
+              {tree.designs.length === 0 ? (
+                <p className="text-muted">{t("design.empty")}</p>
+              ) : (
+                <DesignStrip treeId={tree.id} designs={tree.designs} />
+              )}
+              <Link to="avenir/nouveau" className={`${secondaryButton} mt-3`}>
+                <Icon name="draw" />
+                {t(tree.designs.length === 0 ? "design.first" : "design.another")}
+              </Link>
+            </section>
+          )}
         </div>
 
         <div className="lg:col-start-1">
@@ -326,6 +346,13 @@ export default function Tree({ loaderData: tree, actionData }: Route.ComponentPr
       </div>
     </>
   );
+}
+
+/** "25 × 18 × 6 cm", with a dash for what was not measured. */
+function potSize({ potLength, potWidth, potHeight }: Record<"potLength" | "potWidth" | "potHeight", number | null>) {
+  const sizes = [potLength, potWidth, potHeight];
+  if (sizes.every((size) => size === null)) return null;
+  return `${sizes.map((size) => (size === null ? "–" : centimetres(size))).join(" × ")} cm`;
 }
 
 /** Sends the photos chosen for a new tree, and shows the first one without waiting. */

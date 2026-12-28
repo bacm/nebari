@@ -10,6 +10,7 @@ export default [
     index("routes/home.tsx"),
     route("arbres/nouveau", "routes/tree-new.tsx"),
     route("arbres/:treeId", "routes/tree.tsx"),
+    route("arbres/:treeId/conseils", "routes/advice.tsx"),
     route("arbres/:treeId/especes", "routes/species.ts"),
     route("arbres/:treeId/modifier", "routes/tree-edit.tsx"),
     route("arbres/:treeId/journal", "routes/journal.tsx"),

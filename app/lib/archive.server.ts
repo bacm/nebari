@@ -11,7 +11,7 @@ import { KINDS, METHODS, UNITS } from "./measure.ts";
 import { FORMATS, type Format, VIEWS } from "./photo.ts";
 import { photoFile } from "./photos.server.ts";
 import { design, event, measure, photo, tree } from "./schema.server.ts";
-import { AGE_KINDS, EXPOSURES, STAGES, STATUSES } from "./tree.ts";
+import { AGE_KINDS, CONTAINERS, EXPOSURES, MATERIALS, POT_SHAPES, STAGES, STATUSES, SUBSTRATES } from "./tree.ts";
 
 /** Name of the data file in the archive. */
 export const DATA_FILE = "nebari.json";
@@ -22,12 +22,29 @@ const timestamps = {
   updatedAt: z.iso.datetime().transform((value) => new Date(value)),
 };
 
-/** Version 1 is the one of Nebari v0.1, which had no measures. Version 2 had no designs. */
+const NO_POT = {
+  container: null,
+  potShape: null,
+  potLength: null,
+  potWidth: null,
+  potHeight: null,
+  potMaterial: null,
+  substrate: [],
+  potNotes: null,
+};
+
+/** Version 1 is the one of Nebari v0.1, which had no measures. Version 2 had no designs, version 3 no pots. */
 function upgrade(content: unknown) {
   if (typeof content !== "object" || content === null || !("version" in content)) return content;
-  if (content.version === 1) return { measures: [], designs: [], ...content, version: 3 };
-  if (content.version === 2) return { designs: [], ...content, version: 3 };
-  return content;
+  if (content.version !== 1 && content.version !== 2 && content.version !== 3) return content;
+  const trees = "trees" in content && Array.isArray(content.trees) ? content.trees : [];
+  return {
+    ...(content.version === 1 && { measures: [] }),
+    ...(content.version < 3 && { designs: [] }),
+    ...content,
+    trees: trees.map((row) => ({ ...NO_POT, ...row })),
+    version: 4,
+  };
 }
 
 /**
@@ -36,7 +53,7 @@ function upgrade(content: unknown) {
  */
 const currentSchema = z.strictObject({
   format: z.literal("nebari"),
-  version: z.literal(3),
+  version: z.literal(4),
   exportedAt: z.iso.datetime(),
   trees: z.array(
     z.strictObject({
@@ -50,6 +67,14 @@ const currentSchema = z.strictObject({
       priceCents: z.int().nullable(),
       location: text,
       exposure: z.enum(EXPOSURES).nullable(),
+      container: z.enum(CONTAINERS).nullable(),
+      potShape: z.enum(POT_SHAPES).nullable(),
+      potLength: z.int().nullable(),
+      potWidth: z.int().nullable(),
+      potHeight: z.int().nullable(),
+      potMaterial: z.enum(MATERIALS).nullable(),
+      substrate: z.array(z.enum(SUBSTRATES)),
+      potNotes: text,
       ageKind: z.enum(AGE_KINDS),
       birthYear: z.int().nullable(),
       currentStyle: text,
@@ -219,7 +244,7 @@ export async function createArchive({ db, dataDir }: { db: Db; dataDir: string }
   let current: ReadStream | undefined;
   stream.once("close", () => current?.destroy()); // The download may be abandoned in the middle of a photo.
 
-  const content = { format: "nebari", version: 3, exportedAt: now, ...account };
+  const content = { format: "nebari", version: 4, exportedAt: now, ...account };
   // Photos are already compressed, and only a ZIP without compression has a known size.
   const options = { mtime: now, compress: false };
   zip.addBuffer(Buffer.from(JSON.stringify(content, null, 2)), DATA_FILE, options);

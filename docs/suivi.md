@@ -2,7 +2,13 @@
 
 Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de route](roadmap.md) dit où il va.
 
-**Version en cours :** [v0.3 Le dessin](specs/v0.3.md). La [v0.1 Le carnet](specs/v0.1.md) et la [v0.2 L'évolution](specs/v0.2.md) sont fusionnées, à essayer sur un vrai iPhone.
+**Version en cours :** [v0.4 Les conseils](specs/v0.4.md). La [v0.1 Le carnet](specs/v0.1.md), la [v0.2 L'évolution](specs/v0.2.md) et la [v0.3 Le dessin](specs/v0.3.md) sont fusionnées, à essayer sur un vrai iPhone.
+
+## v0.4
+
+| Étape | Critères | État | PR |
+| :- | :- | :- | :- |
+| 1. Pot, substrat et conseils | AC-40 à AC-46 | En validation | [14](https://github.com/bacm/nebari/pull/14) |
 
 ## v0.3
 
@@ -53,6 +59,9 @@ Ces essais demandent une installation accessible en HTTPS.
   - Comparer deux vraies photos du même arbre : faire glisser le curseur, puis « Ajuster le cadrage » avec un et deux doigts. Les tests n'utilisent qu'un doigt.
   - Mesurer un arbre : vérifier le clavier numérique, la virgule et la barre « Enregistrer ».
   - Toucher une courbe et vérifier que la valeur affichée suit le doigt.
+- v0.4 :
+  - Lire les conseils de ses vrais arbres et dire lesquels sont faux, évidents ou inutiles.
+  - Remplir le pot et le substrat avec le doigt, clavier numérique compris.
 - v0.3 :
   - Dessiner sur une vraie photo : précision du doigt, puis agrandir à deux doigts et dessiner une branche fine. Les tests simulent les deux doigts, sans vrai écran tactile.
   - Commencer un trait au bord gauche de l'écran : l'iPhone ne doit pas revenir à la page précédente.

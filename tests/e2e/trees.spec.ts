@@ -56,6 +56,7 @@ test("AC-04, AC-05, AC-06, AC-21: every part is completed alone, shown, and foun
     origin: { acquiredOn: "2019-03-14", origin: "Pépinière de l’Étang", price: "1234,50" },
     age: { age: "25" },
     place: { location: "Terrasse, étagère du haut" },
+    pot: { potLength: "25,5", potWidth: "18", potNotes: "Deux tiers d’akadama" },
     training: { currentStyle: "Moyogi", targetStyle: "Sokan" },
     notes: { notes: "Première ligne\nSeconde ligne <b>& fin</b>" },
   };
@@ -65,6 +66,7 @@ test("AC-04, AC-05, AC-06, AC-21: every part is completed alone, shown, and foun
     origin: "14 mars 2019 · Pépinière de l’Étang · 1 234,50 €",
     age,
     place: `Terrasse, étagère du haut · ${fr.tree.exposure.partialShade}`,
+    pot: `${fr.tree.container.bonsaiPot} · ${fr.tree.potShape.oval} · 25,5 × 18 × – cm · ${fr.tree.substrate.akadama}, ${fr.tree.substrate.pumice} · Deux tiers d’akadama`,
     training: `Moyogi · Vers Sokan · ${stages.join(" · ")}`,
     notes: texts.notes.notes,
   });
@@ -82,6 +84,12 @@ test("AC-04, AC-05, AC-06, AC-21: every part is completed alone, shown, and foun
     // The age can only be typed once its kind is chosen.
     if (key === "age") await page.getByText(fr.tree.ageKind.estimated, { exact: true }).click();
     if (key === "place") await page.getByText(fr.tree.exposure.partialShade, { exact: true }).click();
+    if (key === "pot") {
+      for (const label of [fr.tree.container.bonsaiPot, fr.tree.potShape.oval, fr.tree.substrate.akadama, fr.tree.substrate.pumice]) {
+        await page.getByText(label, { exact: true }).click();
+      }
+    }
+    if (key === "training") await page.getByText(fr.tree.otherStyle, { exact: true }).click();
     if (key === "training") for (const label of stages) await page.getByText(label, { exact: true }).click();
     for (const [field, text] of Object.entries(values)) {
       await input(page, fields[field as keyof typeof fields]).fill(text);

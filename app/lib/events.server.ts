@@ -3,6 +3,7 @@ import type { Db } from "./db.server.ts";
 import { asDate, type EventType, type parseEvent } from "./event.ts";
 import { photosByEvent, setEventPhotos } from "./photos.server.ts";
 import { event } from "./schema.server.ts";
+import { longDate } from "./tree.ts";
 import { getTree } from "./trees.server.ts";
 
 type EventInput = NonNullable<ReturnType<typeof parseEvent>["event"]>;
@@ -30,6 +31,12 @@ export function listEvents(
     photoIds: (photos.get(row.id) ?? []).map((photo) => photo.id),
   }));
   return { events, hasMore: rows.length > limit };
+}
+
+/** The day of the last repotting in the journal, written out. */
+export function lastRepotting(db: Db, key: Key) {
+  const [last] = listEvents(db, key, { type: "repotting", limit: 1 }).events;
+  return last ? longDate(last.occurredAt.slice(0, 10)) : null;
 }
 
 const dateFormat = new Intl.DateTimeFormat("fr", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });

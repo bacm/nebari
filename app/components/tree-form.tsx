@@ -1,7 +1,19 @@
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Form } from "react-router";
-import { AGE_KINDS, EXPOSURES, type Part, PART_NAMES, STAGES, type TreeFormValues } from "~/lib/tree";
+import {
+  AGE_KINDS,
+  CONTAINERS,
+  EXPOSURES,
+  MATERIALS,
+  type Part,
+  PART_NAMES,
+  POT_SHAPES,
+  STAGES,
+  STYLES,
+  SUBSTRATES,
+  type TreeFormValues,
+} from "~/lib/tree";
 import { type FormProps, SaveBar, useFields } from "./form";
 import { choice, field, sectionTitle } from "./ui";
 
@@ -29,7 +41,9 @@ export function TreeForm({ title, values, errors, cancelTo, notSaved }: FormProp
 export const useTreeFields = (
   values: FormProps<TreeFormValues>["values"],
   errors: FormProps<TreeFormValues>["errors"],
-) => useFields<TreeFormValues>("tree", { values, errors, hints: ["species"] });
+) => useFields<TreeFormValues>("tree", { values, errors, hints: ["species", "potNotes"] });
+
+const OTHER = "other";
 
 /** The fields of one part of the sheet, alone on the sheet or all together in the form. */
 export function PartFields({
@@ -43,6 +57,11 @@ export function PartFields({
 }) {
   const { t } = useTranslation();
   const [ageKind, setAgeKind] = useState<string>(values?.ageKind ?? "unknown");
+  // A style typed freely stays as it was typed.
+  const [targetStyle, setTargetStyle] = useState<string>(() => {
+    const style = values?.targetStyle ?? "";
+    return style === "" || (STYLES as readonly string[]).includes(style) ? style : OTHER;
+  });
 
   switch (part) {
     case "species":
@@ -100,6 +119,49 @@ export function PartFields({
           {row("location", <input {...input("location")} />)}
         </>
       );
+    case "pot": {
+      const single = <Code extends string>(name: "container" | "potShape" | "potMaterial", codes: readonly Code[], label: (code: Code) => string) => (
+        <Choices legend={t(`tree.fields.${name}`)}>
+          {["" as const, ...codes].map((code) => (
+            <Choice key={code} label={code ? label(code) : t("tree.notSaid")}>
+              <input
+                type="radio"
+                name={name}
+                value={code}
+                defaultChecked={(values?.[name] ?? "") === code}
+                className="sr-only"
+              />
+            </Choice>
+          ))}
+        </Choices>
+      );
+      return (
+        <>
+          {single("container", CONTAINERS, (code) => t(`tree.container.${code}`))}
+          <Choices legend={t("tree.fields.substrate")} hint={t("tree.hints.substrate")}>
+            {SUBSTRATES.map((substrate) => (
+              <Choice key={substrate} label={t(`tree.substrate.${substrate}`)}>
+                <input
+                  type="checkbox"
+                  name="substrate"
+                  value={substrate}
+                  defaultChecked={values?.substrate.includes(substrate)}
+                  className="sr-only"
+                />
+              </Choice>
+            ))}
+          </Choices>
+          <div className="grid grid-cols-3 items-end gap-3">
+            {row("potLength", <input {...input("potLength")} inputMode="decimal" autoComplete="off" />)}
+            {row("potWidth", <input {...input("potWidth")} inputMode="decimal" autoComplete="off" />)}
+            {row("potHeight", <input {...input("potHeight")} inputMode="decimal" autoComplete="off" />)}
+          </div>
+          {single("potShape", POT_SHAPES, (code) => t(`tree.potShape.${code}`))}
+          {single("potMaterial", MATERIALS, (code) => t(`tree.potMaterial.${code}`))}
+          {row("potNotes", <input {...input("potNotes")} />)}
+        </>
+      );
+    }
     case "training":
       return (
         <>
@@ -117,7 +179,34 @@ export function PartFields({
             ))}
           </Choices>
           {row("currentStyle", <input {...input("currentStyle")} />)}
-          {row("targetStyle", <input {...input("targetStyle")} />)}
+          <Choices legend={t("tree.fields.targetStyle")}>
+            {["", ...STYLES, OTHER].map((style) => (
+              <Choice
+                key={style}
+                label={
+                  style === ""
+                    ? t("tree.sheet.noStyle")
+                    : style === OTHER
+                      ? t("tree.otherStyle")
+                      : t(`tree.style.${style as (typeof STYLES)[number]}`)
+                }
+              >
+                <input
+                  type="radio"
+                  name="targetStyleChoice"
+                  value={style}
+                  checked={targetStyle === style}
+                  onChange={() => setTargetStyle(style)}
+                  className="sr-only"
+                />
+              </Choice>
+            ))}
+          </Choices>
+          {targetStyle === OTHER ? (
+            row("targetStyle", <input {...input("targetStyle")} />)
+          ) : (
+            <input type="hidden" name="targetStyle" value={targetStyle} />
+          )}
         </>
       );
     case "notes":
