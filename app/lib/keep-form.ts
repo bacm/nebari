@@ -15,3 +15,14 @@ export async function keepFormOnFailure<T>(serverAction: () => Promise<T>) {
     return data({ notSaved: true } as const, { status: 503 });
   }
 }
+
+/** The same for work that signing in on this page would lose, such as chosen photos or a drawing. */
+export async function keepWorkOnFailure<T>(serverAction: () => Promise<T>) {
+  try {
+    return await keepFormOnFailure(serverAction);
+  } catch (error) {
+    const signedOut = error instanceof Response && error.headers.get("location") === "/connexion";
+    if (signedOut) return data({ signedOut } as const, { status: 503 });
+    throw error;
+  }
+}

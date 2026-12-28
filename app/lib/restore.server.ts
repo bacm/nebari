@@ -10,7 +10,7 @@ import { archivedPhoto, archiveSchema, DATA_FILE } from "./archive.server.ts";
 import type { Db } from "./db.server.ts";
 import { type Format, SIZES } from "./photo.ts";
 import { newIncoming, photoFile, storePhoto } from "./photos.server.ts";
-import { event, measure, photo, tree, user } from "./schema.server.ts";
+import { design, event, measure, photo, tree, user } from "./schema.server.ts";
 
 /** A reason the person who restores can understand. Nothing has been restored. */
 export class RestoreError extends Error {}
@@ -58,7 +58,7 @@ async function restore(
     const entries = new Map<string, Entry>();
     for await (const entry of zip.eachEntry()) entries.set(entry.fileName, entry);
 
-    const { trees, events, photos, measures } = await readData(zip, entries.get(DATA_FILE));
+    const { trees, events, photos, measures, designs } = await readData(zip, entries.get(DATA_FILE));
     for (const [index, row] of photos.entries()) {
       const name = archivedPhoto(row);
       const entry = entries.get(name);
@@ -81,8 +81,15 @@ async function restore(
       for (const row of events) tx.insert(event).values(row).run();
       for (const row of photos) tx.insert(photo).values(row).run();
       for (const row of measures) tx.insert(measure).values(row).run();
+      for (const row of designs) tx.insert(design).values(row).run();
     });
-    return { trees: trees.length, events: events.length, measures: measures.length, photos: photos.length };
+    return {
+      trees: trees.length,
+      events: events.length,
+      measures: measures.length,
+      designs: designs.length,
+      photos: photos.length,
+    };
   } catch (error) {
     for (const place of stored) {
       for (const size of SIZES) await rm(photoFile(dataDir, place, size), { force: true });

@@ -12,6 +12,7 @@
 - Le compte, le mot de passe et les sessions ne sont pas dans l'archive.
 
 - **Version 2** depuis Nebari v0.2 : les mesures sont ajoutées. Une archive en version 1 se restaure toujours, sans mesure. Une archive en version 2 demande Nebari v0.2 ou plus récent.
+- **Version 3** depuis Nebari v0.3 : les futurs dessinés sont ajoutés. Les versions 1 et 2 se restaurent toujours.
 
 ## Options écartées
 

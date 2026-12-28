@@ -5,11 +5,12 @@ import { asc, count, eq, sum } from "drizzle-orm";
 import { ZipFile } from "yazl";
 import { z } from "zod";
 import type { Db } from "./db.server.ts";
+import { marksSchema } from "./design.ts";
 import { EVENT_TYPES } from "./event.ts";
 import { KINDS, METHODS, UNITS } from "./measure.ts";
 import { FORMATS, type Format, VIEWS } from "./photo.ts";
 import { photoFile } from "./photos.server.ts";
-import { event, measure, photo, tree } from "./schema.server.ts";
+import { design, event, measure, photo, tree } from "./schema.server.ts";
 import { AGE_KINDS, EXPOSURES, STAGES, STATUSES } from "./tree.ts";
 
 /** Name of the data file in the archive. */
@@ -21,10 +22,12 @@ const timestamps = {
   updatedAt: z.iso.datetime().transform((value) => new Date(value)),
 };
 
-/** Version 1 is the one of Nebari v0.1, which had no measures. */
+/** Version 1 is the one of Nebari v0.1, which had no measures. Version 2 had no designs. */
 function upgrade(content: unknown) {
-  const isFirst = typeof content === "object" && content !== null && "version" in content && content.version === 1;
-  return isFirst ? { measures: [], ...content, version: 2 } : content;
+  if (typeof content !== "object" || content === null || !("version" in content)) return content;
+  if (content.version === 1) return { measures: [], designs: [], ...content, version: 3 };
+  if (content.version === 2) return { designs: [], ...content, version: 3 };
+  return content;
 }
 
 /**
@@ -33,7 +36,7 @@ function upgrade(content: unknown) {
  */
 const currentSchema = z.strictObject({
   format: z.literal("nebari"),
-  version: z.literal(2),
+  version: z.literal(3),
   exportedAt: z.iso.datetime(),
   trees: z.array(
     z.strictObject({
@@ -97,6 +100,17 @@ const currentSchema = z.strictObject({
       ...timestamps,
     }),
   ),
+  designs: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      treeId: z.uuid(),
+      photoId: z.uuid(),
+      name: z.string(),
+      notes: text,
+      marks: marksSchema,
+      ...timestamps,
+    }),
+  ),
 });
 
 export const archiveSchema = z.preprocess(upgrade, currentSchema);
@@ -126,7 +140,20 @@ export function measureArchive(db: Db, userId: string) {
     .innerJoin(tree, eq(tree.id, measure.treeId))
     .where(eq(tree.userId, userId))
     .get()!;
-  return { trees: trees.n, events: events.n, measures: measures.n, photos: photos.n, bytes: photos.bytes ?? 0 };
+  const designs = db
+    .select({ n: count() })
+    .from(design)
+    .innerJoin(tree, eq(tree.id, design.treeId))
+    .where(eq(tree.userId, userId))
+    .get()!;
+  return {
+    trees: trees.n,
+    events: events.n,
+    measures: measures.n,
+    designs: designs.n,
+    photos: photos.n,
+    bytes: photos.bytes ?? 0,
+  };
 }
 
 /** Everything of this account, read at once so that it is consistent. */
@@ -163,6 +190,14 @@ function readAccount(db: Db, userId: string) {
       .orderBy(asc(measure.measuredOn), asc(measure.createdAt))
       .all()
       .map(({ row }) => row),
+    designs: tx
+      .select({ row: design })
+      .from(design)
+      .innerJoin(tree, eq(tree.id, design.treeId))
+      .where(eq(tree.userId, userId))
+      .orderBy(asc(design.createdAt))
+      .all()
+      .map(({ row }) => row),
   }));
 }
 
@@ -184,7 +219,7 @@ export async function createArchive({ db, dataDir }: { db: Db; dataDir: string }
   let current: ReadStream | undefined;
   stream.once("close", () => current?.destroy()); // The download may be abandoned in the middle of a photo.
 
-  const content = { format: "nebari", version: 2, exportedAt: now, ...account };
+  const content = { format: "nebari", version: 3, exportedAt: now, ...account };
   // Photos are already compressed, and only a ZIP without compression has a known size.
   const options = { mtime: now, compress: false };
   zip.addBuffer(Buffer.from(JSON.stringify(content, null, 2)), DATA_FILE, options);

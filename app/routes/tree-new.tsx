@@ -6,7 +6,7 @@ import { useUnsentWarning } from "~/components/photo-upload";
 import { field, pageTitle, primaryButton, textLink } from "~/components/ui";
 import { handOver } from "~/lib/arriving";
 import { newDraftId, readDraftId } from "~/lib/draft.server";
-import { keepFormOnFailure } from "~/lib/keep-form";
+import { keepWorkOnFailure } from "~/lib/keep-form";
 import { db, openai } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
 import { parseTree, readTreeForm } from "~/lib/tree";
@@ -29,15 +29,8 @@ export async function action({ request, context }: Route.ActionArgs) {
   return redirect(openai ? `/arbres/${id}?nouveau` : `/arbres/${id}`);
 }
 
-export async function clientAction({ serverAction }: Route.ClientActionArgs) {
-  try {
-    return await keepFormOnFailure(serverAction);
-  } catch (error) {
-    // Signing in on this page would lose the photos chosen.
-    const signedOut = error instanceof Response && error.headers.get("location") === "/connexion";
-    if (signedOut) return data({ signedOut } as const, { status: 503 });
-    throw error;
-  }
+export function clientAction({ serverAction }: Route.ClientActionArgs) {
+  return keepWorkOnFailure(serverAction);
 }
 
 const tile =

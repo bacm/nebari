@@ -8,12 +8,13 @@ import yauzl from "yauzl";
 import { ZipFile } from "yazl";
 import { createArchive, measureArchive } from "~/lib/archive.server";
 import { type Db, openDatabase } from "~/lib/db.server";
+import { createDesign, updateDesign } from "~/lib/designs.server";
 import { EVENT_TYPES, parseEvent } from "~/lib/event";
 import { createEvent } from "~/lib/events.server";
 import { addPhoto, photoFile } from "~/lib/photos.server";
 import { saveMeasures, updateMeasure } from "~/lib/measures.server";
 import { restoreArchive } from "~/lib/restore.server";
-import { event, measure, photo, tree, user } from "~/lib/schema.server";
+import { design, event, measure, photo, tree, user } from "~/lib/schema.server";
 import { parseTree, readTreeForm } from "~/lib/tree";
 import { createTree, updateTree } from "~/lib/trees.server";
 
@@ -53,6 +54,7 @@ const rows = ({ db }: Installation) => ({
   events: db.select().from(event).orderBy(event.id).all(),
   photos: db.select().from(photo).orderBy(photo.id).all(),
   measures: db.select().from(measure).orderBy(measure.id).all(),
+  designs: db.select().from(design).orderBy(design.id).all(),
 });
 
 async function exportTo(name: string, from = source) {
@@ -130,6 +132,12 @@ beforeEach(async () => {
     uncertainty: 50,
   });
 
+  const [{ id: photoId }] = source.db.select().from(photo).all();
+  const marks = [{ pen: "cut" as const, points: [[0, 10_000], [120, 4500]] as [number, number][] }];
+  const drawn = randomUUID();
+  createDesign(source.db, full, { id: drawn, photoId, marks }, () => "Futur 1");
+  updateDesign(source.db, full, drawn, { name: "Cascade", notes: "Dès l’hiver" });
+
   const stranger = addTree(source, "other", { name: "Secret" });
   await addSample(source, stranger, "rotated.jpg");
 });
@@ -158,10 +166,11 @@ test("AC-18: the archive holds the data as JSON and the original photos, of this
     trees: 3,
     events: EVENT_TYPES.length,
     measures: 2,
+    designs: 1,
     photos: 2,
     bytes: photos[0].bytes + photos[1].bytes,
   });
-  expect(measureArchive(install().db, "me")).toEqual({ trees: 0, events: 0, measures: 0, photos: 0, bytes: 0 });
+  expect(measureArchive(install().db, "me")).toEqual({ trees: 0, events: 0, measures: 0, designs: 0, photos: 0, bytes: 0 });
 });
 
 test("AC-18: the size announced is right with hundreds of photos", async () => {
@@ -194,6 +203,8 @@ test("AC-19: an archive restored in an empty installation gives back the same da
   expect(after.events).toEqual(before.events);
   expect(after.measures).toEqual(before.measures);
   expect(after.measures).toHaveLength(2);
+  expect(after.designs).toEqual(before.designs);
+  expect(after.designs).toHaveLength(1);
   expect(after.photos).toEqual(before.photos.filter((row) => mine.some(({ id }) => id === row.treeId)));
   for (const row of after.photos) {
     for (const size of ["original", "miniature", "ecran"] as const) {
@@ -224,13 +235,24 @@ test("AC-19: two restorations at once do not harm each other", async () => {
 
 test("AC-31: an archive of the first version, which had no measures, is still restored", async () => {
   const file = await alter(await exportTo("export.zip"), (files) => {
-    const { measures: _, ...data } = JSON.parse(files.get("nebari.json")!.toString("utf8"));
+    const { measures: _, designs: __, ...data } = JSON.parse(files.get("nebari.json")!.toString("utf8"));
     files.set("nebari.json", Buffer.from(JSON.stringify({ ...data, version: 1 })));
   });
   const target = install();
   await restoreArchive(target, file);
   expect(rows(target).events).toEqual(rows(source).events);
   expect(rows(target).measures).toEqual([]);
+});
+
+test("AC-39: an archive of the second version, which had no designs, is still restored", async () => {
+  const file = await alter(await exportTo("export.zip"), (files) => {
+    const { designs: _, ...data } = JSON.parse(files.get("nebari.json")!.toString("utf8"));
+    files.set("nebari.json", Buffer.from(JSON.stringify({ ...data, version: 2 })));
+  });
+  const target = install();
+  await restoreArchive(target, file);
+  expect(rows(target).measures).toEqual(rows(source).measures);
+  expect(rows(target).designs).toEqual([]);
 });
 
 test("AC-19: a damaged archive restores nothing", async () => {
@@ -263,14 +285,14 @@ test("AC-19: a damaged archive restores nothing", async () => {
     [await alter(file, (files) => files.delete("nebari.json")), "ne vient pas de Nebari"],
     [await alter(file, (files) => files.set("nebari.json", Buffer.from("{"))), "illisible"],
     [await alter(file, (files) => files.delete(photoName(files))), "Photo absente"],
-    [await alter(file, editData((data) => (data.version = 3))), "version"],
+    [await alter(file, editData((data) => (data.version = 4))), "version"],
     [await alter(file, editData((data) => (data.photos[0].id = "../../nebari"))), "photos.0.id"],
     [await alter(file, editData((data) => (data.trees = []))), "FOREIGN KEY"],
   ];
   for (const [damaged, message] of cases) {
     const target = install();
     await expect(restoreArchive(target, damaged), message).rejects.toThrow(message);
-    expect(rows(target)).toEqual({ trees: [], events: [], photos: [], measures: [] });
+    expect(rows(target)).toEqual({ trees: [], events: [], photos: [], measures: [], designs: [] });
     const originals = path.join(target.dataDir, "photos", "originals");
     if (existsSync(originals)) expect(readdirSync(originals)).toEqual([]);
   }

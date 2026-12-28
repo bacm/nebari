@@ -250,7 +250,8 @@
     },
     "delete": "Supprimer cette photo",
     "confirmDelete": "Supprimer définitivement cette photo ? L’original sera effacé du serveur.",
-    "confirmDeleteWithEvent": "Supprimer définitivement cette photo ? L’original sera effacé du serveur. L’événement qu’elle illustre reste dans le journal."
+    "confirmDeleteWithEvent": "Supprimer définitivement cette photo ? L’original sera effacé du serveur. L’événement qu’elle illustre reste dans le journal.",
+    "confirmDeleteDesigns": "Les futurs dessinés sur cette photo seront supprimés aussi."
   },
   "data": {
     "title": "Mes données",
@@ -260,10 +261,12 @@
     "events_other": "{{count}} événements",
     "measures_one": "{{count}} mesure",
     "measures_other": "{{count}} mesures",
+    "designs_one": "{{count}} futur dessiné",
+    "designs_other": "{{count}} futurs dessinés",
     "photos_one": "{{count}} photo ({{size}} Mo)",
     "photos_other": "{{count}} photos ({{size}} Mo)",
     "export": "Exporter mes données",
-    "exportHint": "Vous recevez une archive ZIP avec toutes les fiches, le journal, les mesures et les photos originales. Gardez-la ailleurs que sur le serveur : elle suffit pour tout restaurer.",
+    "exportHint": "Vous recevez une archive ZIP avec toutes les fiches, le journal, les mesures, les futurs dessinés et les photos originales. Gardez-la ailleurs que sur le serveur : elle suffit pour tout restaurer.",
     "gps": "Les photos originales peuvent contenir la position GPS de la prise de vue. Ne partagez cette archive qu’avec des personnes de confiance.",
     "download": "Télécharger l’archive"
   },
@@ -393,5 +396,70 @@
       "labelRequired": "Donnez un nom à cette mesure.",
       "nothing": "Remplissez au moins une mesure."
     }
+  },
+  "design": {
+    "heading": "Son avenir",
+    "empty": "Dessinez sur sa photo ce que vous voulez en faire.",
+    "first": "Dessiner son avenir",
+    "another": "Dessiner un autre futur",
+    "drawHere": "Dessiner sur cette photo",
+    "title": "Dessiner · {{name}}",
+    "back": "Revenir à la fiche",
+    "defaultName": "Futur {{number}}",
+    "otherPhoto": "Autre photo",
+    "intention": "C’est une intention : l’arbre ne la suivra pas forcément.",
+    "photoOf": "Sur la photo du {{date}}.",
+    "bare": "Voir la photo seule",
+    "drawn": "Revoir le dessin",
+    "redraw": "Reprendre le dessin",
+    "variant": "Dessiner une variante",
+    "edit": "Modifier le nom et l’idée",
+    "content": "Ce que prévoit ce futur",
+    "nothing": "Rien n’est encore dessiné.",
+    "leave": "Votre dessin n’est pas enregistré. Quitter quand même ?",
+    "notSaved": "Pas enregistré : le serveur ne répond pas. Votre dessin est toujours là, réessayez.",
+    "signedOut": "Pas enregistré : votre session a expiré. Reconnectez-vous dans un autre onglet, puis réessayez.",
+    "tools": "Crayons",
+    "undo": "Annuler le dernier trait",
+    "redo": "Rétablir",
+    "quit": "Quitter le dessin",
+    "surface": "Photo à dessiner",
+    "tool": {
+      "keep": "Garder",
+      "cut": "Couper",
+      "wire": "Ligaturer",
+      "silhouette": "Silhouette",
+      "eraser": "Gomme"
+    },
+    "hint": {
+      "keep": "Suivez une branche à garder. Deux doigts pour agrandir.",
+      "cut": "Partez de la coupe et suivez la branche jusqu’au bout.",
+      "wire": "Tracez la branche là où vous voulez l’amener.",
+      "silhouette": "Entourez la forme visée. Elle se referme toute seule.",
+      "eraser": "Touchez un trait pour l’effacer."
+    },
+    "count": {
+      "keep_one": "{{count}} branche à garder",
+      "keep_other": "{{count}} branches à garder",
+      "cut_one": "{{count}} branche à couper",
+      "cut_other": "{{count}} branches à couper",
+      "wire_one": "{{count}} branche à ligaturer",
+      "wire_other": "{{count}} branches à ligaturer",
+      "silhouette_one": "{{count}} silhouette visée",
+      "silhouette_other": "{{count}} silhouettes visées"
+    },
+    "fields": {
+      "name": "Nom",
+      "notes": "Votre idée"
+    },
+    "hints": {
+      "notes": "Le style visé, l’ordre des travaux, vos doutes."
+    },
+    "errors": {
+      "required": "Donnez un nom à ce futur.",
+      "tooLong": "Ce texte est trop long."
+    },
+    "delete": "Supprimer ce futur",
+    "confirmDelete": "Supprimer définitivement ce futur ? La photo reste."
   }
 }

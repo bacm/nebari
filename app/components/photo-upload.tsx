@@ -97,11 +97,18 @@ export function useGallery(treeId: string, loaded: PhotoView[]) {
   return { upload, photos };
 }
 
-/** Asks before leaving the page while photos would be lost. Returns the same question, for other ways out. */
-export function useUnsentWarning(unsent: boolean) {
+/**
+ * Asks before leaving the page while something would be lost. While `saving`, only going back asks:
+ * the page that follows a successful save opens by itself.
+ * Returns the same question, for other ways out.
+ */
+export function useUnsentWarning(unsent: boolean, question: "photo.leave" | "design.leave" = "photo.leave", saving = false) {
   const { t } = useTranslation();
-  const mayLeave = () => !unsent || window.confirm(t("photo.leave"));
-  useBlocker(({ currentLocation, nextLocation }) => currentLocation.pathname !== nextLocation.pathname && !mayLeave());
+  const mayLeave = () => !unsent || window.confirm(t(question));
+  useBlocker(
+    ({ currentLocation, nextLocation, historyAction }) =>
+      currentLocation.pathname !== nextLocation.pathname && !(saving && historyAction !== "POP") && !mayLeave(),
+  );
   useEffect(() => {
     if (!unsent) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();

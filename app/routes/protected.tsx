@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { Form, Link, Outlet } from "react-router";
+import { Form, Link, Outlet, useMatches } from "react-router";
 import { Icon } from "~/components/icon";
 import { requireUser } from "~/lib/session.server";
 import type { Route } from "./+types/protected";
@@ -13,6 +13,9 @@ export function loader() {
 
 export default function Protected() {
   const { t } = useTranslation();
+  // A page that exports `handle = { wholeScreen: true }` has its own way out.
+  const wholeScreen = useMatches().some(({ handle }) => (handle as { wholeScreen?: boolean } | undefined)?.wholeScreen);
+  if (wholeScreen) return <Outlet />;
   return (
     <>
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-3 sm:px-8">

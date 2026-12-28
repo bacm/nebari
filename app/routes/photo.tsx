@@ -4,6 +4,7 @@ import { BackLink } from "~/components/back-link";
 import { DeleteForm } from "~/components/delete-form";
 import { SaveBar, useFields } from "~/components/form";
 import { textLink } from "~/components/ui";
+import { hasDesigns } from "~/lib/designs.server";
 import { keepFormOnFailure } from "~/lib/keep-form";
 import { LANGUAGE } from "~/lib/i18n";
 import { parsePhoto, type PhotoFormValues, photoUrl, readPhotoForm, VIEWS } from "~/lib/photo";
@@ -20,6 +21,7 @@ export function loader({ params, context }: Route.LoaderArgs) {
     values: { takenOn: photo.takenOn, view: photo.view ?? "" } satisfies PhotoFormValues,
     dateAssumed: photo.dateAssumed,
     canCompare: listPhotos(db, key, 2).length > 1,
+    drawnOn: hasDesigns(db, photo.id),
     eventId: photo.eventId,
     size: megabytes.format(photo.bytes / 1_000_000),
   };
@@ -77,6 +79,9 @@ export default function Photo({ loaderData, actionData, params }: Route.Componen
           )}
         </div>
         <div className="mt-6 flex flex-wrap gap-x-6">
+          <Link to={`/arbres/${treeId}/avenir/nouveau?photo=${photoId}`} className={textLink}>
+            {t("design.drawHere")}
+          </Link>
           {loaderData.canCompare && (
             <Link to={`/arbres/${treeId}/comparer?photo=${photoId}`} className={textLink}>
               {t("compare.open")}
@@ -95,7 +100,12 @@ export default function Photo({ loaderData, actionData, params }: Route.Componen
       </Form>
       <DeleteForm
         label={t("photo.delete")}
-        question={t(loaderData.eventId ? "photo.confirmDeleteWithEvent" : "photo.confirmDelete")}
+        question={[
+          t(loaderData.eventId ? "photo.confirmDeleteWithEvent" : "photo.confirmDelete"),
+          loaderData.drawnOn && t("photo.confirmDeleteDesigns"),
+        ]
+          .filter(Boolean)
+          .join(" ")}
       />
     </>
   );

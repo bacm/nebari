@@ -2,7 +2,13 @@
 
 Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de route](roadmap.md) dit où il va.
 
-**Version en cours :** [v0.2 L'évolution](specs/v0.2.md). La [v0.1 Le carnet](specs/v0.1.md) est en ligne, à essayer sur un vrai iPhone.
+**Version en cours :** [v0.3 Le dessin](specs/v0.3.md). La [v0.1 Le carnet](specs/v0.1.md) et la [v0.2 L'évolution](specs/v0.2.md) sont fusionnées, à essayer sur un vrai iPhone.
+
+## v0.3
+
+| Étape | Critères | État | PR |
+| :- | :- | :- | :- |
+| 1. Dessin | AC-32 à AC-39 | En validation | [13](https://github.com/bacm/nebari/pull/13) |
 
 ## v0.2
 
@@ -47,6 +53,11 @@ Ces essais demandent une installation accessible en HTTPS.
   - Comparer deux vraies photos du même arbre : faire glisser le curseur, puis « Ajuster le cadrage » avec un et deux doigts. Les tests n'utilisent qu'un doigt.
   - Mesurer un arbre : vérifier le clavier numérique, la virgule et la barre « Enregistrer ».
   - Toucher une courbe et vérifier que la valeur affichée suit le doigt.
+- v0.3 :
+  - Dessiner sur une vraie photo : précision du doigt, puis agrandir à deux doigts et dessiner une branche fine. Les tests simulent les deux doigts, sans vrai écran tactile.
+  - Commencer un trait au bord gauche de l'écran : l'iPhone ne doit pas revenir à la page précédente.
+  - Changer d'application pendant un dessin non enregistré, puis revenir.
+  - Vérifier que la page ne bouge pas pendant le tracé, et que les traits se lisent dehors.
 
 ## Versions livrées
 Aucune pour l'instant.
