@@ -8,8 +8,8 @@ Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de
 
 | Étape | Critères | État | PR |
 | :- | :- | :- | :- |
-| 1. Photos | AC-22 à AC-25 | En validation | PRNUM |
-| 2. Mesures | AC-26 à AC-31 | En validation | PRNUM |
+| 1. Photos | AC-22 à AC-25 | En validation | [10](https://github.com/bacm/nebari/pull/10) |
+| 2. Mesures | AC-26 à AC-31 | En validation | [10](https://github.com/bacm/nebari/pull/10) |
 
 ## v0.1
 
