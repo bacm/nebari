@@ -207,6 +207,10 @@ export async function addPhoto(
 
 async function receive(body: ReadableStream<Uint8Array>, to: string) {
   let size = 0;
+  const file = createWriteStream(to, { flush: true });
+  // A refusal can come before the file is even open. It would then be created after
+  // the caller has removed it, so wait until nothing more can happen to it.
+  const closed = new Promise<void>((resolve) => file.once("close", resolve));
   await pipeline(
     Readable.fromWeb(body as Parameters<typeof Readable.fromWeb>[0]),
     async function* (chunks: AsyncIterable<Uint8Array>) {
@@ -216,6 +220,6 @@ async function receive(body: ReadableStream<Uint8Array>, to: string) {
         yield chunk;
       }
     },
-    createWriteStream(to, { flush: true }),
-  );
+    file,
+  ).finally(() => closed);
 }
