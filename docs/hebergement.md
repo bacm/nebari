@@ -167,7 +167,7 @@ Si Nebari affiche « OpenAI n'a pas répondu », `docker compose logs nebari` do
 
 ## Ce que fait une mise à jour
 
-1. Les tests passent et l'image démarre dans GitHub. Sinon, rien n'est déployé.
+1. Les tests unitaires passent et l'image démarre dans GitHub. Sinon, rien n'est déployé. Les tests de bout en bout ont déjà eu lieu dans la PR.
 2. Le serveur télécharge l'image du commit.
 3. Il copie la base dans `/data/backups` et garde les cinq dernières copies.
 4. Il remplace l'ancienne version, avec quelques secondes de coupure, et vérifie que la nouvelle répond.
