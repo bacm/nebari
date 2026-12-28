@@ -10,6 +10,7 @@ import { createEvent, deleteEvent, listEvents, updateEvent } from "~/lib/events.
 import { MAX_PHOTO_BYTES, parsePhoto } from "~/lib/photo";
 import {
   addPhoto,
+  deletePhoto,
   getPhoto,
   listCovers,
   listPhotos,
@@ -166,6 +167,24 @@ test("AC-11: an event has photos, and they stay in the gallery without it", asyn
   const elsewhere = { userId: "other", treeId: addTree("other") };
   createEvent(db, elsewhere, randomUUID(), event!, [first]);
   expect(listEvents(db, elsewhere, { limit: 9 }).events[0].photoIds).toEqual([]);
+});
+
+test("AC-22: a deleted photo leaves no file, and its event stays", async () => {
+  const [id, other] = [await send(sample("rotated.jpg")), await send(sample("iphone.heic"))];
+  const values = { type: "wiring", occurredAt: "2026-05-02T08:00", customType: "", description: "", objective: "" };
+  createEvent(db, mine, randomUUID(), parseEvent(values as never, new Date("2027-01-01")).event!, [id]);
+  const files = (["miniature", "ecran", "original"] as const).map((size) => stored(id, size));
+
+  for (const key of [{ ...mine, userId: "other" }, { userId: "other", treeId: addTree("other") }]) {
+    await expect(deletePhoto({ db, dataDir }, key, id)).rejects.toEqual(status(404));
+  }
+  expect(files.every(existsSync)).toBe(true);
+
+  await deletePhoto({ db, dataDir }, mine, id);
+  expect(files.some(existsSync)).toBe(false);
+  expect(listPhotos(db, mine).map((photo) => photo.id)).toEqual([other]);
+  expect(existsSync(stored(other, "original"))).toBe(true);
+  expect(listEvents(db, mine, { limit: 9 }).events).toMatchObject([{ photoIds: [] }]);
 });
 
 test("AC-01: photos are out of reach for another user or through another tree", async () => {

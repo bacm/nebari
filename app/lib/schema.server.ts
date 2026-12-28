@@ -1,5 +1,6 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { EVENT_TYPES } from "./event.ts";
+import { KINDS, METHODS, UNITS } from "./measure.ts";
 import { FORMATS, type Format, VIEWS } from "./photo.ts";
 import { AGE_KINDS, EXPOSURES, STATUSES, type Stage } from "./tree.ts";
 
@@ -140,4 +141,28 @@ export const photo = sqliteTable(
     index("photo_tree_id_taken_on_idx").on(table.treeId, table.takenOn),
     index("photo_event_id_idx").on(table.eventId),
   ],
+);
+
+export const measure = sqliteTable(
+  "measure",
+  {
+    id: text("id").primaryKey(),
+    treeId: text("tree_id")
+      .notNull()
+      .references(() => tree.id, { onDelete: "restrict" }),
+    /** YYYY-MM-DD */
+    measuredOn: text("measured_on").notNull(),
+    kind: text("kind", { enum: KINDS }).notNull(),
+    /** Name of the measure when its kind is "custom" */
+    label: text("label"),
+    unit: text("unit", { enum: UNITS }).notNull(),
+    /** In hundredths of the unit, like the uncertainty */
+    value: integer("value").notNull(),
+    uncertainty: integer("uncertainty"),
+    method: text("method", { enum: METHODS }),
+    /** Where it was measured, for example "à 5 cm du sol" */
+    point: text("point"),
+    ...timestamps,
+  },
+  (table) => [index("measure_tree_id_measured_on_idx").on(table.treeId, table.measuredOn)],
 );

@@ -6,9 +6,10 @@ import { ZipFile } from "yazl";
 import { z } from "zod";
 import type { Db } from "./db.server.ts";
 import { EVENT_TYPES } from "./event.ts";
+import { KINDS, METHODS, UNITS } from "./measure.ts";
 import { FORMATS, type Format, VIEWS } from "./photo.ts";
 import { photoFile } from "./photos.server.ts";
-import { event, photo, tree } from "./schema.server.ts";
+import { event, measure, photo, tree } from "./schema.server.ts";
 import { AGE_KINDS, EXPOSURES, STAGES, STATUSES } from "./tree.ts";
 
 /** Name of the data file in the archive. */
@@ -20,13 +21,19 @@ const timestamps = {
   updatedAt: z.iso.datetime().transform((value) => new Date(value)),
 };
 
+/** Version 1 is the one of Nebari v0.1, which had no measures. */
+function upgrade(content: unknown) {
+  const isFirst = typeof content === "object" && content !== null && "version" in content && content.version === 1;
+  return isFirst ? { measures: [], ...content, version: 2 } : content;
+}
+
 /**
  * The content of nebari.json. An archive must stay readable for decades: after a change of
  * format, increase `version` and keep reading the older ones.
  */
-export const archiveSchema = z.strictObject({
+const currentSchema = z.strictObject({
   format: z.literal("nebari"),
-  version: z.literal(1),
+  version: z.literal(2),
   exportedAt: z.iso.datetime(),
   trees: z.array(
     z.strictObject({
@@ -75,7 +82,24 @@ export const archiveSchema = z.strictObject({
       ...timestamps,
     }),
   ),
+  measures: z.array(
+    z.strictObject({
+      id: z.uuid(),
+      treeId: z.uuid(),
+      measuredOn: z.iso.date(),
+      kind: z.enum(KINDS),
+      label: text,
+      unit: z.enum(UNITS),
+      value: z.int(),
+      uncertainty: z.int().nullable(),
+      method: z.enum(METHODS).nullable(),
+      point: text,
+      ...timestamps,
+    }),
+  ),
 });
+
+export const archiveSchema = z.preprocess(upgrade, currentSchema);
 
 /** Where the original of a photo is in the archive. Its name says when it was taken. */
 export const archivedPhoto = ({ id, takenOn, format }: { id: string; takenOn: string; format: Format }) =>
@@ -96,7 +120,13 @@ export function measureArchive(db: Db, userId: string) {
     .innerJoin(tree, eq(tree.id, photo.treeId))
     .where(eq(tree.userId, userId))
     .get()!;
-  return { trees: trees.n, events: events.n, photos: photos.n, bytes: photos.bytes ?? 0 };
+  const measures = db
+    .select({ n: count() })
+    .from(measure)
+    .innerJoin(tree, eq(tree.id, measure.treeId))
+    .where(eq(tree.userId, userId))
+    .get()!;
+  return { trees: trees.n, events: events.n, measures: measures.n, photos: photos.n, bytes: photos.bytes ?? 0 };
 }
 
 /** Everything of this account, read at once so that it is consistent. */
@@ -125,6 +155,14 @@ function readAccount(db: Db, userId: string) {
       .orderBy(asc(photo.takenOn), asc(photo.createdAt))
       .all()
       .map(({ row }) => row),
+    measures: tx
+      .select({ row: measure })
+      .from(measure)
+      .innerJoin(tree, eq(tree.id, measure.treeId))
+      .where(eq(tree.userId, userId))
+      .orderBy(asc(measure.measuredOn), asc(measure.createdAt))
+      .all()
+      .map(({ row }) => row),
   }));
 }
 
@@ -146,7 +184,7 @@ export async function createArchive({ db, dataDir }: { db: Db; dataDir: string }
   let current: ReadStream | undefined;
   stream.once("close", () => current?.destroy()); // The download may be abandoned in the middle of a photo.
 
-  const content = { format: "nebari", version: 1, exportedAt: now, ...account };
+  const content = { format: "nebari", version: 2, exportedAt: now, ...account };
   // Photos are already compressed, and only a ZIP without compression has a known size.
   const options = { mtime: now, compress: false };
   zip.addBuffer(Buffer.from(JSON.stringify(content, null, 2)), DATA_FILE, options);

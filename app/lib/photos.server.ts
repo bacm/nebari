@@ -7,7 +7,7 @@ import { pipeline } from "node:stream/promises";
 import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Db } from "./db.server.ts";
 import { inspectImage, makePreviews, reduce } from "./image.server.ts";
-import { FORMATS, type Format, isPastDay, MAX_PHOTO_BYTES, type parsePhoto, type Size } from "./photo.ts";
+import { FORMATS, type Format, isPastDay, MAX_PHOTO_BYTES, type parsePhoto, type Size, SIZES } from "./photo.ts";
 import { photo, tree } from "./schema.server.ts";
 import { getTree } from "./trees.server.ts";
 
@@ -96,6 +96,14 @@ export function updatePhoto(
     .set({ ...changes, dateAssumed: false, updatedAt: new Date() })
     .where(eq(photo.id, photoId))
     .run();
+}
+
+/** Erases the original and its copies. The event it illustrated stays. */
+export async function deletePhoto({ db, dataDir }: Store, key: Key, photoId: string) {
+  const row = getPhoto(db, key, photoId);
+  // The files first: if one resists, the photo is still in the gallery to be deleted again.
+  for (const size of SIZES) await rm(photoFile(dataDir, row, size), { force: true });
+  db.delete(photo).where(eq(photo.id, photoId)).run();
 }
 
 export function photoFile(dataDir: string, { id, format }: { id: string; format: Format }, size: Size) {

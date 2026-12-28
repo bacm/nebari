@@ -12,7 +12,7 @@ const HEIC = { path: "tests/photos/iphone.heic", day: "2024-05-12" };
 const RESTORED_PORT = 4175;
 
 type Row = Record<string, unknown> & { id: string };
-type Content = { exportedAt?: string; trees: Row[]; events: Row[]; photos: Row[] };
+type Content = { exportedAt?: string; trees: Row[]; events: Row[]; photos: Row[]; measures: Row[] };
 
 const openData = (page: Page) => page.getByRole("link", { name: fr.data.title }).click();
 const downloadLink = (page: Page) => page.getByRole("link", { name: fr.data.download });
@@ -27,6 +27,12 @@ async function addSample(page: Page) {
   await page.getByLabel(fr.photo.add).setInputFiles(HEIC.path);
   await expect(page.getByRole("group", { name: fr.photo.heading }).getByRole("img")).toHaveCount(1);
   await save(page);
+  await expect(page.getByRole("heading", { name: fr.journal.heading, exact: true })).toBeVisible();
+  await page.getByRole("link", { name: fr.measure.add }).click();
+  await page.getByLabel(fr.measure.kind.height).fill("42,5");
+  await save(page);
+  await expect(page.getByRole("heading", { level: 1, name: fr.measure.heading })).toBeVisible();
+  await page.getByRole("link", { name: fr.journal.back }).click();
   await expect(page.getByRole("heading", { name: fr.journal.heading, exact: true })).toBeVisible();
   return { name, description };
 }
@@ -76,6 +82,7 @@ test("AC-18: from the home page, I am warned about GPS positions, then download 
   expect(tree).toMatchObject({ species: "Érable du Japon", status: "current" });
   const events = content.events.filter((row) => row.treeId === tree.id);
   expect(events).toMatchObject([{ type: "wiring", description }]);
+  expect(content.measures.filter((row) => row.treeId === tree.id)).toMatchObject([{ kind: "height", value: 4250 }]);
   const mine = content.photos.filter((row) => row.treeId === tree.id);
   expect(mine).toMatchObject([{ eventId: events[0].id, takenOn: HEIC.day }]);
   expect(photos.size).toBe(content.photos.length);
@@ -123,9 +130,9 @@ test("AC-19: an archive restored on a new server gives back the same trees, even
      import { TEST_ACCOUNT } from "./tests/e2e/account.ts";
      await saveAccount(db, auth, TEST_ACCOUNT);`,
   );
-  const { trees, events, photos } = before.content;
+  const { trees, events, measures, photos } = before.content;
   expect((await node("scripts/restore.ts", file)).stdout).toContain(
-    `Arbres : ${trees.length}, événements : ${events.length}, photos : ${photos.length}.`,
+    `Arbres : ${trees.length}, événements : ${events.length}, mesures : ${measures.length}, photos : ${photos.length}.`,
   );
 
   const server = spawn(process.execPath, ["server/index.ts"], { env, stdio: "inherit" });

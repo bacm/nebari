@@ -2,7 +2,16 @@
 
 Mis à jour dans chaque PR. Ce fichier dit où en est le travail. La [feuille de route](roadmap.md) dit où il va.
 
-**Version en cours :** [v0.1 Le carnet](specs/v0.1.md)
+**Version en cours :** [v0.2 L'évolution](specs/v0.2.md). La [v0.1 Le carnet](specs/v0.1.md) est en ligne, à essayer sur un vrai iPhone.
+
+## v0.2
+
+| Étape | Critères | État | PR |
+| :- | :- | :- | :- |
+| 1. Photos | AC-22 à AC-25 | En validation | [10](https://github.com/bacm/nebari/pull/10) |
+| 2. Mesures | AC-26 à AC-31 | En validation | [10](https://github.com/bacm/nebari/pull/10) |
+
+## v0.1
 
 | Étape | Critères | État | PR |
 | :- | :- | :- | :- |
@@ -34,6 +43,10 @@ Ces essais demandent une installation accessible en HTTPS.
 - Étape 7 :
   - Ajouter un arbre avec « Prendre une photo », un autre avec plusieurs photos de la photothèque, un troisième avec son nom. Vérifier les espèces proposées : les tests remplacent OpenAI par un faux serveur.
   - Vérifier le panneau de la fiche quand le clavier est ouvert.
+- v0.2 :
+  - Comparer deux vraies photos du même arbre : faire glisser le curseur, puis « Ajuster le cadrage » avec un et deux doigts. Les tests n'utilisent qu'un doigt.
+  - Mesurer un arbre : vérifier le clavier numérique, la virgule et la barre « Enregistrer ».
+  - Toucher une courbe et vérifier que la valeur affichée suit le doigt.
 
 ## Versions livrées
 Aucune pour l'instant.
