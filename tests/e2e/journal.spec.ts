@@ -161,7 +161,7 @@ test("AC-12: an event is deleted only once confirmed, never with the Enter key",
   await remove.press("Enter");
   await expect(page.getByRole("alert")).toHaveText(fr.event.confirmDelete);
   await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: fr.event.keep }).click();
+  await page.getByRole("button", { name: fr.form.keep }).click();
 
   // Enter in a field saves, even while the confirmation is open.
   await input(page, fields.type).selectOption(type.custom);
@@ -172,7 +172,7 @@ test("AC-12: an event is deleted only once confirmed, never with the Enter key",
 
   await entries(page).filter({ hasText: "Surfaçage" }).getByRole("link").click();
   await remove.click();
-  await page.getByRole("button", { name: fr.event.confirm }).click();
+  await page.getByRole("button", { name: fr.form.confirmDelete }).click();
   await expect(page).toHaveURL(/\/journal$/);
   await expectEntries(page, [type.wiring]);
 });

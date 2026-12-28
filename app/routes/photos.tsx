@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { BackLink } from "~/components/back-link";
+import { Icon } from "~/components/icon";
 import { PhotoGrid } from "~/components/photo-grid";
 import { PhotoButton, PhotoUploadStatus, useGallery } from "~/components/photo-upload";
-import { pageTitle, sectionTitle } from "~/components/ui";
+import { pageTitle, secondaryButton, sectionTitle } from "~/components/ui";
 import { listPhotos } from "~/lib/photos.server";
 import { db } from "~/lib/services.server";
 import { userContext } from "~/lib/session.server";
@@ -31,7 +33,15 @@ export default function Photos({ loaderData: { photos: loaded, ...tree }, params
       <BackLink to={`/arbres/${params.treeId}`}>{t("journal.back")}</BackLink>
       <h1 className={pageTitle}>{t("photo.heading")}</h1>
       <p className="mt-1 mb-5 text-muted wrap-anywhere">{name}</p>
-      <PhotoButton upload={upload} />
+      <div className="flex flex-wrap gap-2.5">
+        <PhotoButton upload={upload} />
+        {photos.length > 1 && (
+          <Link to={`/arbres/${params.treeId}/comparer`} className={secondaryButton}>
+            <Icon name="compare" />
+            {t("compare.open")}
+          </Link>
+        )}
+      </div>
       <PhotoUploadStatus upload={upload} />
       {photos.length === 0 ? (
         <p className="mt-4 text-muted">{t("photo.empty")}</p>
