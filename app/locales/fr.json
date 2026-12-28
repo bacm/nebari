@@ -50,13 +50,24 @@
       "currentStyle": "Style actuel",
       "targetStyle": "Style envisagé",
       "stages": "Stades de développement",
-      "notes": "Notes"
+      "notes": "Notes",
+      "container": "Contenant",
+      "potShape": "Forme",
+      "potLength": "Longueur (cm)",
+      "potWidth": "Largeur (cm)",
+      "potHeight": "Hauteur (cm)",
+      "potMaterial": "Matière",
+      "substrate": "Substrat",
+      "potNotes": "Précisions"
     },
     "hints": {
       "species": "Le nom courant, par exemple « olivier ».",
-      "stages": "Plusieurs choix possibles."
+      "stages": "Plusieurs choix possibles.",
+      "substrate": "Tout ce que contient le mélange.",
+      "potNotes": "Proportions du mélange, potier, couleur…"
     },
     "none": "Non renseignée",
+    "notSaid": "Pas précisé",
     "exposure": {
       "fullSun": "Plein soleil",
       "partialShade": "Mi-ombre",
@@ -103,7 +114,8 @@
       "tooLong": "Ce texte est trop long.",
       "invalidDate": "Cette date n’est pas valide.",
       "invalidPrice": "Indiquez un montant, par exemple 45 ou 45,50.",
-      "invalidAge": "Indiquez un nombre d’années, ou choisissez « Inconnu »."
+      "invalidAge": "Indiquez un nombre d’années, ou choisissez « Inconnu ».",
+      "invalidSize": "Indiquez une taille en centimètres, par exemple 25 ou 25,5."
     },
     "actionFailed": "Pas enregistré : le serveur ne répond pas. Réessayez.",
     "parts": {
@@ -111,6 +123,7 @@
       "origin": "Acquisition",
       "age": "Âge",
       "place": "Emplacement",
+      "pot": "Pot et substrat",
       "training": "Style et stade",
       "notes": "Notes"
     },
@@ -118,9 +131,52 @@
       "title": "Sa fiche",
       "hint": "À compléter quand vous voulez.",
       "toward": "Vers {{style}}",
-      "close": "Fermer"
+      "close": "Fermer",
+      "noStyle": "Pas encore choisi"
     },
-    "unnamed": "Arbre sans nom"
+    "unnamed": "Arbre sans nom",
+    "container": {
+      "bonsaiPot": "Pot à bonsaï",
+      "nurseryPot": "Pot de pépinière",
+      "trainingBox": "Caisse de culture",
+      "colander": "Passoire",
+      "ground": "Pleine terre"
+    },
+    "potShape": {
+      "rectangular": "Rectangulaire",
+      "oval": "Ovale",
+      "round": "Rond",
+      "square": "Carré",
+      "cascade": "Haut, pour cascade",
+      "otherShape": "Autre forme"
+    },
+    "potMaterial": {
+      "unglazed": "Céramique non émaillée",
+      "glazed": "Céramique émaillée",
+      "plastic": "Plastique",
+      "wood": "Bois",
+      "otherMaterial": "Autre matière"
+    },
+    "substrate": {
+      "akadama": "Akadama",
+      "pumice": "Ponce",
+      "lava": "Roche volcanique",
+      "kiryu": "Kiryu",
+      "kanuma": "Kanuma",
+      "pottingSoil": "Terreau"
+    },
+    "repotted": "Rempoté le {{date}}",
+    "otherStyle": "Autre style",
+    "style": {
+      "Moyogi": "Droit informel (moyogi)",
+      "Chokkan": "Droit formel (chokkan)",
+      "Shakan": "Penché (shakan)",
+      "Kengai": "Cascade (kengai)",
+      "Han-kengai": "Semi-cascade (han-kengai)",
+      "Bunjingi": "Lettré (bunjingi)",
+      "Hokidachi": "Balai (hokidachi)",
+      "Fukinagashi": "Battu par le vent (fukinagashi)"
+    }
   },
   "form": {
     "save": "Enregistrer",
@@ -461,5 +517,587 @@
     },
     "delete": "Supprimer ce futur",
     "confirmDelete": "Supprimer définitivement ce futur ? La photo reste."
+  },
+  "advice": {
+    "heading": "Conseils",
+    "title": "Conseils · {{name}}",
+    "whole": "Tous ses conseils",
+    "now": "En ce moment",
+    "nothingNow": "Rien de particulier ce mois-ci pour cet arbre.",
+    "other": "Le reste de l’année",
+    "scope": "Pour un bonsaï dans l’hémisphère nord, en climat tempéré. Les mois sont des repères : l’arbre et la météo décident.",
+    "always": "Toute l’année",
+    "forStages": "Pour un arbre au stade : {{stages}}",
+    "lastRepotting": "Dernier rempotage noté : {{date}}.",
+    "noRepotting": "Aucun rempotage noté dans son journal.",
+    "certainty": {
+      "established": "Pratique établie",
+      "debated": "Avis partagés",
+      "single": "Une seule source"
+    },
+    "sources_one": "{{count}} source",
+    "sources_other": "{{count}} sources",
+    "unknown": "Donnez son espèce pour recevoir des conseils adaptés.",
+    "unknownAsk": "Est-ce l’un de ceux-ci ?",
+    "covered": "Espèces couvertes",
+    "vague": "Ce nom couvre plusieurs espèces, aux besoins différents. Est-ce un {{species}} ?",
+    "confirm": "Oui, c’est un {{species}}",
+    "unsupported": "Pas encore de conseils vérifiés pour cette espèce. Ceux qui suivent valent pour son style et son pot.",
+    "unsupportedShort": "Pas encore de conseils vérifiés pour cette espèce.",
+    "style": "Vers le style : {{style}}",
+    "styleHeading": "Son style",
+    "styleMissing": "Choisissez le style envisagé pour savoir comment y mener l’arbre.",
+    "styleOther": "Pas encore de conseils pour le style « {{style}} ».",
+    "styleAdd": "Choisir le style",
+    "convention": "Des conventions, pas des lois.",
+    "pot": "Son pot et son substrat",
+    "potMissing": "Décrivez son pot et son substrat pour savoir ce qu’ils changent.",
+    "potNothing": "Pas encore de conseils pour ce contenant.",
+    "potAdd": "Décrire le pot",
+    "guide": {
+      "olive": "Olivier",
+      "japaneseMaple": "Érable du Japon",
+      "chineseElm": "Orme de Chine",
+      "hornbeam": "Charme commun",
+      "chineseJuniper": "Genévrier de Chine",
+      "scotsPine": "Pin sylvestre",
+      "ficus": "Ficus microcarpa"
+    },
+    "tips": {
+      "olive": {
+        "waterSummer": {
+          "title": "Laissez sécher entre deux arrosages",
+          "text": "Touchez le substrat souvent en été. Quand il a séché, arrosez à fond. L’olivier supporte mal une motte toujours mouillée."
+        },
+        "waterWinter": {
+          "title": "Méfiez-vous de la pluie d’hiver",
+          "text": "L’olivier boit peu en cette saison. Vérifiez que le substrat ne reste pas détrempé : une source conseille de l’abriter de la pluie d’octobre à avril."
+        },
+        "light": {
+          "title": "Le plein soleil réduit les feuilles",
+          "text": "Regardez la taille des nouvelles feuilles : un emplacement en plein soleil aide à les garder petites."
+        },
+        "indoors": {
+          "title": "Il manque de lumière à l’intérieur",
+          "text": "Dans une pièce chauffée en hiver, l’olivier souffre du manque de lumière. Sa place est dehors, en plein soleil, à l’abri des fortes gelées."
+        },
+        "frost": {
+          "title": "Abritez le pot des fortes gelées",
+          "text": "Surveillez les prévisions. Les seuils publiés vont de 5 °C à un peu moins de -5 °C : la motte d’un olivier en pot est la partie à protéger."
+        },
+        "feeding": {
+          "title": "Nourrissez tant qu’il pousse",
+          "text": "L’engrais accompagne la pousse, du printemps à l’automne. En hiver, il n’en faut pas."
+        },
+        "repotting": {
+          "title": "Rempotage : printemps ou plein été ?",
+          "text": "Deux écoles : au printemps, avant que les bourgeons gonflent, ou au milieu de l’été, pour éviter un sol froid et humide. Tous les deux à quatre ans selon les sources."
+        },
+        "pruning": {
+          "title": "Les grosses coupes en fin d’hiver",
+          "text": "C’est le moment cité pour la taille forte, avant la reprise."
+        },
+        "pinching": {
+          "title": "Raccourcissez les pousses trop longues",
+          "text": "Quand une pousse s’allonge, ramenez-la à une à trois paires de feuilles pour densifier la ramure."
+        },
+        "defoliation": {
+          "title": "Défolier, seulement s’il est vigoureux",
+          "text": "Sur un olivier en très bonne santé, retirer les feuilles peut affiner la ramification."
+        },
+        "pests": {
+          "title": "Cherchez les cochenilles",
+          "text": "Inspectez rameaux et feuilles, surtout si l’arbre passe l’hiver au chaud : c’est là qu’elles s’installent."
+        },
+        "style": {
+          "title": "Olivier : tout sauf le balai",
+          "text": "L’olivier accepte presque tous les styles et toutes les tailles. Une source n’exclut que le balai (hokidachi)."
+        }
+      },
+      "japaneseMaple": {
+        "waterSummer": {
+          "title": "Contrôlez le substrat chaque jour",
+          "text": "En pleine croissance, un érable en pot peut avoir soif plus d’une fois par jour. Gardez la motte humide sans la noyer."
+        },
+        "waterWinter": {
+          "title": "Même sans feuilles, il boit un peu",
+          "text": "Continuez à toucher le substrat : il doit rester à peine humide, jamais détrempé. L’arrosage peut s’espacer de plusieurs jours."
+        },
+        "light": {
+          "title": "Filtrez le soleil d’été",
+          "text": "Surveillez le bord des feuilles. Une lumière tamisée ou une mi-ombre convient mieux dès les fortes chaleurs."
+        },
+        "indoors": {
+          "title": "Il doit vivre dehors",
+          "text": "L’érable du Japon a besoin d’un vrai repos hivernal. La chaleur et la lumière d’une pièce l’en empêchent."
+        },
+        "frost": {
+          "title": "Protégez les racines du gel",
+          "text": "Dans un pot à bonsaï, prévoyez un abri non chauffé avant les grands froids. Les seuils publiés vont de -6 à -10 °C."
+        },
+        "feeding": {
+          "title": "Azote : selon le stade de l’arbre",
+          "text": "Une source conseille un engrais riche en azote pour développer un jeune arbre. Une autre l’évite, car il donne de grandes feuilles et de longs entre-nœuds."
+        },
+        "repotting": {
+          "title": "Guettez les bourgeons qui gonflent",
+          "text": "C’est le signe à observer pour rempoter, avant que les feuilles sortent. Le rythme cité va de deux à cinq ans : les racines de l’érable remplissent vite le pot."
+        },
+        "pruning": {
+          "title": "Grosses coupes : attention à la sève",
+          "text": "Une coupe au printemps peut beaucoup couler. Deux sources préfèrent l’été ou l’automne, une autre la fin de l’hiver, avant les bourgeons."
+        },
+        "pinching": {
+          "title": "Pincez dès que la pousse s’ouvre",
+          "text": "Sur un arbre en affinage, retirer la pointe tendre après la première paire de feuilles garde des entre-nœuds courts. Pour développer un arbre, laissez plutôt les pousses s’allonger."
+        },
+        "defoliation": {
+          "title": "Défoliation : les avis s’opposent",
+          "text": "Un professionnel la déconseille sur l’érable du Japon, d’autres l’admettent sur un arbre sain, jamais l’année d’un rempotage. Une défoliation partielle est plus douce."
+        },
+        "wiring": {
+          "title": "Le fil peut marquer en quelques semaines",
+          "text": "Au printemps, les branches grossissent vite. Regardez souvent si le fil serre : il faut parfois le retirer après un ou deux mois."
+        },
+        "pests": {
+          "title": "Inspectez les jeunes pousses",
+          "text": "Cherchez les pucerons et les cochenilles : l’érable en bonsaï y est sensible."
+        },
+        "style": {
+          "title": "Érable du Japon : presque tous les styles",
+          "text": "Du droit informel à la cascade, il se prête à beaucoup de formes. Une source écarte seulement le style lettré (bunjingi)."
+        }
+      },
+      "chineseElm": {
+        "waterSummer": {
+          "title": "Attendez que la surface sèche",
+          "text": "Touchez le substrat : quand la surface est sèche, arrosez toute la motte. Arroser chaque jour par habitude finit par faire pourrir les racines."
+        },
+        "waterWinter": {
+          "title": "Vérifiez aussi en hiver",
+          "text": "Une semaine sèche peut suffire à assécher un bonsaï au repos. Gardez la motte à peine humide, jamais détrempée."
+        },
+        "light": {
+          "title": "Beaucoup de soleil",
+          "text": "L’orme de Chine aime le plein soleil et accepte la mi-ombre. Quand le soleil devient brûlant, celui du matin suffit."
+        },
+        "indoors": {
+          "title": "À l’intérieur : clair, et frais en hiver",
+          "text": "Il tolère l’intérieur mieux que d’autres, près d’une fenêtre très lumineuse. Une source avertit qu’il s’y affaiblit avec le temps, une autre l’y garde toute l’année."
+        },
+        "frost": {
+          "title": "Tout dépend de son origine",
+          "text": "Deux sources conseillent de l’abriter dès -4 ou -5 °C, surtout en petit pot. Une autre dit qu’il supporte bien plus froid, s’il a passé l’automne dehors pour s’endurcir."
+        },
+        "feeding": {
+          "title": "Nourrissez pendant la pousse",
+          "text": "L’engrais se donne du printemps au début de l’automne, tant que l’arbre pousse."
+        },
+        "repotting": {
+          "title": "Regardez si le pot est plein de racines",
+          "text": "C’est le signe à chercher en fin d’hiver, quand les bourgeons gonflent. Un jeune orme se rempote souvent tous les un à trois ans, un vieil arbre plus rarement."
+        },
+        "pruning": {
+          "title": "Grosses branches : automne ou fin d’hiver",
+          "text": "Deux sources les coupent à la chute des feuilles, une autre conseille la fin de l’hiver pour les bonsaïs caducs. Au printemps et en été, la cicatrice peut former un gros bourrelet."
+        },
+        "pinching": {
+          "title": "Laissez pousser, puis raccourcissez",
+          "text": "Attendez trois ou quatre nœuds, puis revenez à une ou deux feuilles. C’est ainsi que la ramure se densifie."
+        },
+        "wiring": {
+          "title": "Son écorce marque vite",
+          "text": "L’orme de Chine grossit rapidement. Contrôlez souvent le fil et retirez-le dès qu’il serre."
+        },
+        "pests": {
+          "title": "Air sec : regardez sous les feuilles",
+          "text": "Acariens et cochenilles profitent d’un air sec. Prudence avec les traitements : certains lui font perdre toutes ses feuilles."
+        },
+        "style": {
+          "title": "Orme de Chine : le balai lui va bien",
+          "text": "Sa ramure fine se prête particulièrement au style balai (hokidachi), proche de son port naturel."
+        }
+      },
+      "hornbeam": {
+        "waterSummer": {
+          "title": "Touchez la surface chaque jour",
+          "text": "Dès qu’elle est sèche, arrosez jusqu’à ce que l’eau sorte par les trous du pot. Un petit bonsaï peut avoir soif plusieurs fois par jour."
+        },
+        "waterWinter": {
+          "title": "Ne l’oubliez pas en hiver",
+          "text": "Il boit peu, mais sa motte ne doit pas sécher. Gardez-la à peine humide, jamais détrempée."
+        },
+        "light": {
+          "title": "Un peu d’ombre en plein été",
+          "text": "Ses feuilles brûlent sous un soleil fort, et ses racines craignent la chaleur du pot. Une exposition à l’est convient bien."
+        },
+        "indoors": {
+          "title": "Il doit vivre dehors",
+          "text": "Le charme a besoin d’environ trois mois de fraîcheur en hiver. Une pièce chauffée empêche ce repos."
+        },
+        "frost": {
+          "title": "En pot, ses racines craignent le gel",
+          "text": "Surveillez les gelées précoces d’octobre, puis les grands froids. Une source juge la protection des racines indispensable sous -10 °C."
+        },
+        "feeding": {
+          "title": "Attendez la première pousse",
+          "text": "Sur un arbre affiné, laissez durcir la première pousse avant l’engrais. Un arbre à développer peut être nourri dès l’ouverture des feuilles."
+        },
+        "repotting": {
+          "title": "Juste avant l’ouverture des bourgeons",
+          "text": "Enfoncez une baguette dans la motte : si elle entre facilement, vous pouvez attendre un an. Sinon, le moment vient quand les bourgeons gonflent."
+        },
+        "pruning": {
+          "title": "Structure : hiver ou début du printemps ?",
+          "text": "Sans feuilles, la charpente se lit mieux, et deux sources taillent en hiver. Deux autres attendent le début du printemps, car le charme peut perdre des branches en hiver."
+        },
+        "pinching": {
+          "title": "Laissez durcir, puis gardez deux feuilles",
+          "text": "Trois sources raccourcissent la pousse une fois allongée ou durcie. Une autre pince dès l’ouverture du bourgeon pour des entre-nœuds plus courts."
+        },
+        "defoliation": {
+          "title": "Plutôt couper les grandes feuilles",
+          "text": "Un professionnel français déconseille la défoliation du charme et préfère couper en deux les plus grandes feuilles en été. Une autre source défolie presque tout à la mi-été."
+        },
+        "wiring": {
+          "title": "Écorce lisse, fil à surveiller",
+          "text": "L’écorce du charme garde facilement la marque du fil. Contrôlez souvent et retirez-le avant qu’il ne serre."
+        },
+        "pests": {
+          "title": "Cochenilles et oïdium",
+          "text": "Inspectez feuilles et rameaux : le charme en bonsaï y est souvent exposé."
+        },
+        "style": {
+          "title": "Charme : idéal en forêt",
+          "text": "Il se prête aux forêts et aux troncs multiples. Un professionnel déconseille la cascade et les formes très tortueuses, une autre source accepte tous les styles."
+        }
+      },
+      "chineseJuniper": {
+        "waterSummer": {
+          "title": "Contrôlez au moins une fois par jour",
+          "text": "Laissez le substrat sécher légèrement avant d’arroser. Trop d’eau fait facilement pourrir ses racines."
+        },
+        "waterWinter": {
+          "title": "En hiver, n’arrosez que s’il sèche",
+          "text": "Continuez à vérifier : le besoin peut tomber à une fois tous les trois à cinq jours."
+        },
+        "light": {
+          "title": "Beaucoup de soleil, toute l’année",
+          "text": "Il lui faut un emplacement très lumineux. Une ombre légère à midi aide les genévriers à écailles en plein été."
+        },
+        "indoors": {
+          "title": "Il ne survit pas à l’intérieur",
+          "text": "Il peut sembler s’y plaire au début, puis dépérit. Un jour ou deux pour l’exposer ne pose pas de problème."
+        },
+        "frost": {
+          "title": "Protégez-le sous -10 °C",
+          "text": "Un feuillage qui vire au brun-violet pendant les gelées est normal chez certaines espèces de genévriers."
+        },
+        "feeding": {
+          "title": "Adaptez l’engrais à son âge",
+          "text": "Un jeune arbre profite d’un engrais riche en azote. Pour un arbre plus âgé, préférez un engrais organique plus doux."
+        },
+        "repotting": {
+          "title": "Gardez une partie de la vieille motte",
+          "text": "Ne mettez jamais ses racines à nu. Deux sources rempotent au début du printemps, quand le feuillage reverdit, une autre en août ou septembre."
+        },
+        "thinning": {
+          "title": "Faites entrer la lumière",
+          "text": "Regardez si l’intérieur des plateaux reste clair. Un feuillage trop dense se fait de l’ombre et meurt. Gardez toujours du vert : le bois nu ne rebourgeonne pas."
+        },
+        "pinching": {
+          "title": "Raccourcir : ciseaux ou pincement ?",
+          "text": "Une source coupe la pousse elle-même aux ciseaux, jamais la pointe des écailles. Deux autres pincent aussi les extrémités. Tondre toutes les pointes, en revanche, l’affaiblit et le fait brunir."
+        },
+        "heavyWiring": {
+          "title": "Les grands travaux à l’automne",
+          "text": "C’est la saison conseillée pour les fortes courbures et la mise en forme."
+        },
+        "wiring": {
+          "title": "Surveillez le fil en été",
+          "text": "Il peut entrer d’un coup dans l’écorce pendant cette saison."
+        },
+        "style": {
+          "title": "Genévrier : les troncs torsadés",
+          "text": "Les formes très torsadées sont appréciées chez les genévriers. Attention aux parties en bois mort : elles cassent facilement quand on les courbe."
+        }
+      },
+      "scotsPine": {
+        "waterSummer": {
+          "title": "Ni détrempé, ni desséché",
+          "text": "Contrôlez jusqu’à deux fois par jour en croissance. Un pin n’aime pas un sol toujours mouillé, mais sa motte ne doit pas sécher complètement."
+        },
+        "waterWinter": {
+          "title": "Vérifiez encore en hiver",
+          "text": "Touchez le substrat régulièrement et n’arrosez que s’il sèche."
+        },
+        "light": {
+          "title": "Le plus de soleil possible",
+          "text": "Regardez les aiguilles : si elles s’allongent, ou si des branches à l’ombre dépérissent, la lumière manque. Le plein soleil lui convient toute l’année."
+        },
+        "indoors": {
+          "title": "Il doit vivre dehors",
+          "text": "Le pin sylvestre reste dehors toute l’année, en plein soleil."
+        },
+        "frost": {
+          "title": "Motte gelée : attention au vent",
+          "text": "Quand les racines sont gelées, abritez l’arbre du vent glacial."
+        },
+        "feeding": {
+          "title": "Arbre affiné : patience avec l’engrais",
+          "text": "Une source attend que les nouvelles aiguilles aient durci. Une autre admet un seul apport au printemps, pauvre en azote."
+        },
+        "repotting": {
+          "title": "Gardez une partie de la vieille motte",
+          "text": "Deux sources rempotent au printemps, quand les bourgeons gonflent, une autre en août ou septembre. Un arbre établi peut attendre trois à cinq ans."
+        },
+        "pruning": {
+          "title": "Les grosses coupes à l’automne",
+          "text": "De la fin de l’été à l’automne pour les branches importantes. Une seule intervention lourde par période de végétation."
+        },
+        "candles": {
+          "title": "Raccourcissez les chandelles, sans tout ôter",
+          "text": "Une source les pince pendant qu’elles s’allongent, une autre attend que les gaines blanches tombent. Laissez toujours des aiguilles de l’année."
+        },
+        "decandling": {
+          "title": "Ce n’est pas un pin noir",
+          "text": "Le pin sylvestre ne fait qu’une pousse par an : supprimer toutes les chandelles, comme sur un pin noir du Japon, n’est pas la règle. Un professionnel a toutefois vu des pins sylvestres bien réagir."
+        },
+        "wiring": {
+          "title": "La bonne saison pour ligaturer",
+          "text": "De la fin de l’été à l’automne. Contrôlez ensuite le fil : il marque vite l’écorce quand la branche grossit."
+        },
+        "needles": {
+          "title": "Lisez la couleur des aiguilles",
+          "text": "Au début de l’automne, un pin perd ses vieilles aiguilles : c’est normal. Une décoloration soudaine au printemps peut signaler une maladie."
+        },
+        "style": {
+          "title": "Pin : tout sauf le balai",
+          "text": "Les pins se prêtent à toutes les formes, sauf le balai (hokidachi)."
+        }
+      },
+      "ficus": {
+        "water": {
+          "title": "Fiez-vous au toucher",
+          "text": "Arrosez généreusement quand la surface devient légèrement sèche. Une chute de feuilles vient souvent d’un excès d’eau ou d’un mauvais emplacement."
+        },
+        "waterWinter": {
+          "title": "L’eau suit la température",
+          "text": "Dans une pièce fraîche, gardez le substrat à peine humide. Près d’une source de chaleur, contrôlez plus souvent."
+        },
+        "light": {
+          "title": "La fenêtre la plus lumineuse",
+          "text": "Un manque de lumière et un air sec font tomber ses feuilles. Évitez aussi les courants d’air froid."
+        },
+        "summer": {
+          "title": "Il peut passer l’été dehors",
+          "text": "Attendez des nuits douces : les seuils cités vont de 12 à 15 °C. Rentrez-le avant le retour des nuits fraîches."
+        },
+        "cold": {
+          "title": "Gardez-le au-dessus de 15 °C",
+          "text": "Le ficus aime une chaleur stable et ne supporte pas le gel."
+        },
+        "feeding": {
+          "title": "Nourrissez-le s’il pousse",
+          "text": "De nouvelles feuilles sont le bon signe. En hiver, arrêtez si la croissance s’arrête."
+        },
+        "repotting": {
+          "title": "Regardez l’état des racines",
+          "text": "Racines compactes ou substrat qui se défait : c’est le signe, souvent tous les deux ou trois ans. Le printemps convient bien."
+        },
+        "pruning": {
+          "title": "Il repart après une taille forte",
+          "text": "Le printemps est le meilleur moment. Le latex blanc qui coule des coupes est normal."
+        },
+        "pinching": {
+          "title": "De huit feuilles à deux",
+          "text": "Quand une pousse porte six à huit feuilles, ramenez-la à deux pour densifier la ramure."
+        },
+        "defoliation": {
+          "title": "Défoliation : les avis s’opposent",
+          "text": "Elle peut réduire la taille des feuilles, mais un professionnel la déconseille car elle stresse l’arbre."
+        },
+        "wiring": {
+          "title": "Son écorce marque facilement",
+          "text": "Les branches fines se courbent bien, mais contrôlez régulièrement le fil."
+        },
+        "pests": {
+          "title": "Cochenilles et acariens",
+          "text": "Ils peuvent apparaître en hiver. Inspectez les tiges et le dessous des feuilles."
+        },
+        "style": {
+          "title": "Ficus : tout sauf le lettré",
+          "text": "Une source accepte toutes les formes sauf le style lettré (bunjingi)."
+        }
+      },
+      "Chokkan": {
+        "trunk": {
+          "title": "Un tronc droit, la cime à l’aplomb",
+          "text": "Le tronc est vertical et s’affine en montant. La cime se place au-dessus du centre de la base."
+        },
+        "branches": {
+          "title": "Des branches de plus en plus courtes",
+          "text": "Les plus basses sont les plus longues et les plus épaisses. Chacune paraît plus courte que celle du dessous."
+        },
+        "pot": {
+          "title": "Pot rectangulaire ou ovale",
+          "text": "C’est le choix classique pour un arbre droit, avec une profondeur moyenne à forte."
+        }
+      },
+      "Moyogi": {
+        "trunk": {
+          "title": "La cime revient au-dessus du pied",
+          "text": "Le tronc ondule, mais sa pointe finit à l’aplomb de la base."
+        },
+        "branches": {
+          "title": "Des branches dans les courbes",
+          "text": "Les branches principales partent des courbes du tronc, plutôt vers l’extérieur."
+        },
+        "pot": {
+          "title": "Pot rectangulaire ou ovale",
+          "text": "C’est le choix classique pour ce style, avec une profondeur moyenne à forte."
+        }
+      },
+      "Shakan": {
+        "branches": {
+          "title": "La première branche fait contrepoids",
+          "text": "Elle part du côté opposé à l’inclinaison, pour équilibrer la silhouette."
+        },
+        "roots": {
+          "title": "Des racines qui retiennent l’arbre",
+          "text": "Des racines de surface plus fortes du côté opposé à l’inclinaison l’ancrent. Sans elles, il semble tomber."
+        },
+        "pot": {
+          "title": "Pot rectangulaire, à l’équilibre",
+          "text": "Une forme rectangulaire de profondeur moyenne est souvent conseillée. L’ovale est aussi cité."
+        }
+      },
+      "Kengai": {
+        "trunk": {
+          "title": "La pointe passe sous le pot",
+          "text": "Le tronc monte un peu, puis plonge. Sa pointe descend plus bas que la base du pot."
+        },
+        "stand": {
+          "title": "Surélevez le pot",
+          "text": "La partie qui retombe ne doit pas toucher le support."
+        },
+        "species": {
+          "title": "Souvent un pin ou un genévrier",
+          "text": "Ce sont les arbres les plus utilisés pour les cascades."
+        },
+        "pot": {
+          "title": "Un pot haut",
+          "text": "Un pot profond, carré, rond ou hexagonal, est l’usage pour une cascade."
+        }
+      },
+      "Han-kengai": {
+        "trunk": {
+          "title": "La pointe s’arrête avant la base",
+          "text": "Le tronc dépasse le bord du pot sans descendre sous sa base. Au-delà, c’est une cascade."
+        },
+        "pot": {
+          "title": "Un pot plutôt haut",
+          "text": "Les pots de semi-cascade sont plus profonds que ceux des autres styles."
+        }
+      },
+      "Bunjingi": {
+        "branches": {
+          "title": "Peu de branches, très haut",
+          "text": "Le tronc long et fin porte tout le style. Les rares branches se concentrent vers le haut."
+        },
+        "species": {
+          "title": "Pensez aux pins et aux genévriers",
+          "text": "Les genévriers se courbent bien, et les pins prennent naturellement cette allure avec l’âge."
+        },
+        "pot": {
+          "title": "Un pot rond et discret",
+          "text": "Rond et petit de préférence. Les sources vont du pot plat au pot de profondeur moyenne."
+        }
+      },
+      "Hokidachi": {
+        "trunk": {
+          "title": "Un tronc droit, puis un éventail",
+          "text": "Le tronc ne monte pas jusqu’en haut : les branches s’ouvrent en couronne régulière."
+        },
+        "species": {
+          "title": "Un feuillu à la ramure fine",
+          "text": "Les ormes et les zelkovas s’y prêtent bien. Les conifères, dont les pins et les genévriers, sont déconseillés."
+        },
+        "pot": {
+          "title": "Un ovale peu profond",
+          "text": "L’ovale est la forme la plus citée, de profondeur faible à moyenne."
+        }
+      },
+      "Fukinagashi": {
+        "trunk": {
+          "title": "Une seule direction",
+          "text": "Le tronc et les branches semblent poussés par le même vent."
+        },
+        "branches": {
+          "title": "Des branches tout autour du tronc",
+          "text": "Elles naissent de tous les côtés, puis s’orientent dans le sens du vent. N’en garder que d’un côté est une erreur courante."
+        },
+        "pot": {
+          "title": "Un pot sobre",
+          "text": "Profondeur moyenne, rectangulaire ou ovale, le plus souvent non émaillé."
+        }
+      },
+      "pot": {
+        "length": {
+          "title": "Environ deux tiers de sa hauteur",
+          "text": "C’est le repère habituel pour la longueur du pot. C’est une question d’équilibre visuel, à juger sur l’arbre."
+        },
+        "depth": {
+          "title": "La profondeur change le séchage",
+          "text": "Une source estime qu’un pot profond sèche moins vite, à longueur et largeur égales. Une autre rappelle qu’à volume égal, c’est le pot large et plat qui garde le plus d’eau. Touchez le substrat plutôt que de vous fier à la forme."
+        },
+        "tooLarge": {
+          "title": "Attention au pot trop grand",
+          "text": "Trop de substrat autour des racines peut rester humide longtemps et les faire pourrir."
+        },
+        "colander": {
+          "title": "Une passoire sèche vite",
+          "text": "Le drainage y est excellent, mais beaucoup de feuillus y manquent rapidement d’eau. Contrôlez-la plus souvent qu’un pot."
+        },
+        "glaze": {
+          "title": "Émaillé ou non : un usage",
+          "text": "Le non émaillé accompagne plutôt les conifères, l’émaillé les feuillus et les arbres à fleurs ou à fruits."
+        },
+        "frost": {
+          "title": "Vérifiez que le pot résiste au gel",
+          "text": "Dehors en hiver, tout dépend de l’eau que la céramique absorbe."
+        },
+        "akadama": {
+          "title": "L’akadama retient l’eau et draine",
+          "text": "Plus le mélange en contient, plus il garde d’eau. Tenez-en compte en touchant le substrat."
+        },
+        "akadamaAge": {
+          "title": "L’akadama se défait avec le temps",
+          "text": "Ses grains se tassent après un à deux ans ou plus, selon leur dureté, et l’air circule moins. Un mélange avec de la ponce ou de la lave tient mieux."
+        },
+        "pumice": {
+          "title": "La ponce garde sa structure",
+          "text": "Elle ne se défait presque pas : le mélange reste aéré, tout en retenant un peu d’eau."
+        },
+        "lava": {
+          "title": "La roche volcanique aère",
+          "text": "Elle apporte de l’air et du drainage, et garde un peu d’eau dans ses pores."
+        },
+        "kiryu": {
+          "title": "La kiryu, pour pins et genévriers",
+          "text": "Plus dure que l’akadama, elle garde plus longtemps sa structure. Deux boutiques la destinent surtout aux pins et aux genévriers."
+        },
+        "kanuma": {
+          "title": "La kanuma, surtout pour les azalées",
+          "text": "Elle est acide et retient bien l’eau. C’est le substrat habituel des azalées en bonsaï."
+        },
+        "pottingSoil": {
+          "title": "Le terreau seul reste trop humide",
+          "text": "Il retient beaucoup d’eau et se tasse dans un pot à bonsaï. Une fois très sec, il se remouille mal et laisse des zones sèches dans la motte."
+        }
+      }
+    },
+    "undated": "Période non précisée par la source",
+    "notThis": "Non, préciser l’espèce"
   }
 }

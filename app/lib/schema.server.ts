@@ -3,7 +3,7 @@ import type { Mark } from "./design.ts";
 import { EVENT_TYPES } from "./event.ts";
 import { KINDS, METHODS, UNITS } from "./measure.ts";
 import { FORMATS, type Format, VIEWS } from "./photo.ts";
-import { AGE_KINDS, EXPOSURES, STATUSES, type Stage } from "./tree.ts";
+import { AGE_KINDS, CONTAINERS, EXPOSURES, MATERIALS, POT_SHAPES, STATUSES, type Stage, type Substrate } from "./tree.ts";
 
 // Tables required by Better Auth. Property names must match its field names.
 
@@ -88,6 +88,15 @@ export const tree = sqliteTable(
     priceCents: integer("price_cents"),
     location: text("location"),
     exposure: text("exposure", { enum: EXPOSURES }),
+    container: text("container", { enum: CONTAINERS }),
+    potShape: text("pot_shape", { enum: POT_SHAPES }),
+    /** Outside sizes, in millimetres */
+    potLength: integer("pot_length"),
+    potWidth: integer("pot_width"),
+    potHeight: integer("pot_height"),
+    potMaterial: text("pot_material", { enum: MATERIALS }),
+    substrate: text("substrate", { mode: "json" }).$type<Substrate[]>().notNull().default([]),
+    potNotes: text("pot_notes"),
     ageKind: text("age_kind", { enum: AGE_KINDS }).notNull(),
     birthYear: integer("birth_year"),
     currentStyle: text("current_style"),

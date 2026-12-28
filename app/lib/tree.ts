@@ -15,10 +15,29 @@ export const STAGES = [
 ] as const;
 export const EXPOSURES = ["fullSun", "partialShade", "shade", "indoors"] as const;
 export const AGE_KINDS = ["unknown", "estimated", "actual"] as const;
+export const CONTAINERS = ["bonsaiPot", "nurseryPot", "trainingBox", "colander", "ground"] as const;
+export const POT_SHAPES = ["rectangular", "oval", "round", "square", "cascade", "otherShape"] as const;
+export const MATERIALS = ["unglazed", "glazed", "plastic", "wood", "otherMaterial"] as const;
+export const SUBSTRATES = ["akadama", "pumice", "lava", "kiryu", "kanuma", "pottingSoil"] as const;
+/** The styles Nebari has advice for. The style of a tree is a free text: any other can be typed. */
+export const STYLES = [
+  "Moyogi",
+  "Chokkan",
+  "Shakan",
+  "Kengai",
+  "Han-kengai",
+  "Bunjingi",
+  "Hokidachi",
+  "Fukinagashi",
+] as const;
 export const STATUSES = ["current", "sold", "given", "lost", "archived"] as const;
 
 export type Stage = (typeof STAGES)[number];
 export type Exposure = (typeof EXPOSURES)[number];
+export type Container = (typeof CONTAINERS)[number];
+export type Material = (typeof MATERIALS)[number];
+export type Substrate = (typeof SUBSTRATES)[number];
+export type Style = (typeof STYLES)[number];
 export type AgeKind = (typeof AGE_KINDS)[number];
 export type Status = (typeof STATUSES)[number];
 
@@ -42,6 +61,16 @@ const optionalPrice = z
   .refine((value) => value === "" || /^\d{1,7}(\.\d{1,2})?$/.test(value), "invalidPrice")
   .transform((value) => (value === "" ? null : Math.round(Number(value) * 100)));
 
+/** Accepts centimetres such as "25" or "25,5" and returns millimetres. */
+const optionalSize = z
+  .string()
+  .transform((value) => value.trim().replace(",", "."))
+  .refine((value) => value === "" || (/^\d{1,3}(\.\d)?$/.test(value) && Number(value) > 0), "invalidSize")
+  .transform((value) => (value === "" ? null : Math.round(Number(value) * 10)));
+
+const optionalChoice = <Codes extends readonly [string, ...string[]]>(codes: Codes) =>
+  z.union([z.enum(codes), z.literal("").transform(() => null)]);
+
 const treeForm = z
   .object({
     /** Empty for a tree added with photos and not named yet. */
@@ -53,7 +82,15 @@ const treeForm = z
     origin: optionalText(200),
     price: optionalPrice,
     location: optionalText(200),
-    exposure: z.union([z.enum(EXPOSURES), z.literal("").transform(() => null)]),
+    exposure: optionalChoice(EXPOSURES),
+    container: optionalChoice(CONTAINERS),
+    potShape: optionalChoice(POT_SHAPES),
+    potLength: optionalSize,
+    potWidth: optionalSize,
+    potHeight: optionalSize,
+    potMaterial: optionalChoice(MATERIALS),
+    substrate: z.array(z.enum(SUBSTRATES)),
+    potNotes: optionalText(500),
     ageKind: z.enum(AGE_KINDS),
     age: z.string().trim(),
     currentStyle: optionalText(100),
@@ -76,6 +113,7 @@ export function readTreeForm(form: FormData) {
     Object.keys(treeForm.shape).map((field) => [field, String(form.get(field) ?? "")]),
   ) as Record<string, unknown>;
   values.stages = form.getAll("stages").map(String);
+  values.substrate = form.getAll("substrate").map(String);
   return values as TreeFormValues;
 }
 
@@ -85,11 +123,24 @@ export const PARTS = {
   origin: ["acquiredOn", "origin", "price"],
   age: ["ageKind", "age"],
   place: ["location", "exposure"],
+  pot: [
+    "container",
+    "potShape",
+    "potLength",
+    "potWidth",
+    "potHeight",
+    "potMaterial",
+    "substrate",
+    "potNotes",
+  ],
   training: ["currentStyle", "targetStyle", "stages"],
   notes: ["notes"],
 } as const satisfies Record<string, TreeField[]>;
 export type Part = keyof typeof PARTS;
 export const PART_NAMES = Object.keys(PARTS) as [Part, ...Part[]];
+
+/** Millimetres as centimetres, the way they are typed. */
+export const centimetres = (size: number) => String(size / 10).replace(".", ",");
 
 /** A tree as its form shows it, so that a part can be changed without touching the others. */
 export function treeValues(tree: ParsedTree, currentYear: number): TreeFormValues {
@@ -103,6 +154,14 @@ export function treeValues(tree: ParsedTree, currentYear: number): TreeFormValue
     price: tree.priceCents === null ? "" : (tree.priceCents / 100).toFixed(2).replace(".", ","),
     location: tree.location ?? "",
     exposure: tree.exposure ?? "",
+    container: tree.container ?? "",
+    potShape: tree.potShape ?? "",
+    potLength: tree.potLength === null ? "" : centimetres(tree.potLength),
+    potWidth: tree.potWidth === null ? "" : centimetres(tree.potWidth),
+    potHeight: tree.potHeight === null ? "" : centimetres(tree.potHeight),
+    potMaterial: tree.potMaterial ?? "",
+    substrate: tree.substrate,
+    potNotes: tree.potNotes ?? "",
     ageKind: tree.ageKind,
     age: tree.birthYear === null ? "" : String(currentYear - tree.birthYear),
     currentStyle: tree.currentStyle ?? "",

@@ -108,6 +108,14 @@ beforeEach(async () => {
     currentStyle: "Moyogi",
     targetStyle: "Sokan",
     stages: "ramification",
+    container: "bonsaiPot",
+    potShape: "oval",
+    potLength: "25,5",
+    potWidth: "18",
+    potHeight: "6",
+    potMaterial: "glazed",
+    substrate: "akadama",
+    potNotes: "Deux tiers d’akadama",
     notes: "Première ligne\nSeconde ligne 🌱",
   });
   updateTree(source.db, "me", full.treeId, { status: "given" });
@@ -255,6 +263,19 @@ test("AC-39: an archive of the second version, which had no designs, is still re
   expect(rows(target).designs).toEqual([]);
 });
 
+test("AC-46: an archive of the third version, which had no pots, is still restored", async () => {
+  const file = await alter(await exportTo("export.zip"), (files) => {
+    const data = JSON.parse(files.get("nebari.json")!.toString("utf8"));
+    const pot = ["container", "potShape", "potLength", "potWidth", "potHeight", "potMaterial", "substrate", "potNotes"];
+    for (const row of data.trees) for (const name of pot) delete row[name];
+    files.set("nebari.json", Buffer.from(JSON.stringify({ ...data, version: 3 })));
+  });
+  const target = install();
+  await restoreArchive(target, file);
+  expect(rows(target).designs).toEqual(rows(source).designs);
+  for (const row of rows(target).trees) expect(row).toMatchObject({ container: null, potLength: null, substrate: [] });
+});
+
 test("AC-19: a damaged archive restores nothing", async () => {
   const file = await exportTo("export.zip");
   const photoName = (files: Map<string, Buffer>) => [...files.keys()].findLast((name) => name.endsWith(".jpg"))!;
@@ -285,7 +306,7 @@ test("AC-19: a damaged archive restores nothing", async () => {
     [await alter(file, (files) => files.delete("nebari.json")), "ne vient pas de Nebari"],
     [await alter(file, (files) => files.set("nebari.json", Buffer.from("{"))), "illisible"],
     [await alter(file, (files) => files.delete(photoName(files))), "Photo absente"],
-    [await alter(file, editData((data) => (data.version = 4))), "version"],
+    [await alter(file, editData((data) => (data.version = 5))), "version"],
     [await alter(file, editData((data) => (data.photos[0].id = "../../nebari"))), "photos.0.id"],
     [await alter(file, editData((data) => (data.trees = []))), "FOREIGN KEY"],
   ];

@@ -43,6 +43,13 @@
       "when": 1798443154712,
       "tag": "0005_designs",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798445223011,
+      "tag": "0006_pots",
+      "breakpoints": true
     }
   ]
 }

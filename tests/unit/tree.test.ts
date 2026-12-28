@@ -26,6 +26,16 @@ test("AC-04: refuses a date that does not exist", () => {
   expect(parse({ name: "a", acquiredOn: "2026-02-29" }).errors).toEqual({ acquiredOn: "invalidDate" });
 });
 
+test("AC-40: pot sizes are typed in centimetres and kept in millimetres", () => {
+  const pot = { container: "bonsaiPot", potLength: "25,5", potWidth: " 18 ", potHeight: "" };
+  expect(parse(pot).tree).toMatchObject({ container: "bonsaiPot", potLength: 255, potWidth: 180, potHeight: null });
+  expect(parse({}).tree).toMatchObject({ container: null, potShape: null, potMaterial: null, substrate: [], potNotes: null });
+  for (const potLength of ["0", "-5", "grand", "1000", "2,55"]) {
+    expect(parse({ potLength }).errors).toEqual({ potLength: "invalidSize" });
+  }
+  expect(parse({ container: "bathtub" }).errors).toHaveProperty("container");
+});
+
 test("AC-05: an age is stored as a year, and only when it is known", () => {
   expect(parse({ name: "a", ageKind: "estimated", age: "30" }).tree?.birthYear).toBe(1996);
   expect(parse({ name: "a", ageKind: "unknown", age: "30" }).tree?.birthYear).toBeNull();
